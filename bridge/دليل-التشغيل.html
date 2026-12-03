@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>روّنق بريدج — دليل من صفحة واحدة</title>
+<style>
+  @page { size: 1080px 1120px; margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; width: 1080px; min-height: 1120px; background: #0d0d0f;
+         color: #f2eee6; font-family: "Noto Sans Arabic", "Noto Naskh Arabic", sans-serif; }
+  .gold { color: #d8b45a; }
+  header { padding: 56px 64px 28px; text-align: center; border-bottom: 1px solid #2a2418; }
+  h1 { margin: 0; font-size: 54px; letter-spacing: .5px; color: #d8b45a; }
+  .sub { margin-top: 10px; font-size: 26px; color: #b9b3a6; }
+  .steps { padding: 34px 64px 8px; }
+  .step { display: flex; gap: 26px; align-items: flex-start; margin-bottom: 30px; }
+  .num { flex: 0 0 62px; height: 62px; border-radius: 50%; border: 2px solid #d8b45a;
+         color: #d8b45a; font-size: 30px; font-weight: 700; display: flex;
+         align-items: center; justify-content: center; }
+  .body h2 { margin: 2px 0 8px; font-size: 30px; font-weight: 600; }
+  .body p { margin: 0; font-size: 24px; line-height: 1.55; color: #ded8cb; }
+  code { background: #17171a; border: 1px solid #33302a; border-radius: 8px;
+         padding: 3px 10px; font-family: "DejaVu Sans Mono", monospace; font-size: 22px;
+         color: #f4e3b2; direction: ltr; display: inline-block; }
+  .note { margin: 6px 64px 0; padding: 22px 26px; background: #14140f; border: 1px solid #3a3323;
+          border-radius: 16px; font-size: 22px; line-height: 1.6; color: #cfc8b8; }
+  .note b { color: #d8b45a; }
+  footer { padding: 26px 64px 46px; text-align: center; color: #8c877c; font-size: 20px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>روّنق بريدج</h1>
+  <div class="sub">اجعل لابتوبك يسمع ويفرّغ، والهاتف يتبعه — ثلاث خطوات</div>
+</header>
+
+<div class="steps">
+  <div class="step">
+    <div class="num">١</div>
+    <div class="body">
+      <h2>انقر الملف مرة واحدة</h2>
+      <p>انقر <code style="font-size:19px;white-space:nowrap">تشغيل-روّنق-بريدج.bat</code> نقرتين. أول مرة فقط سيثبّت ما يحتاجه وينزّل النموذج (نحو ٥٠٠ ميجا)، وقد يأخذ دقائق.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="num">٢</div>
+    <div class="body">
+      <h2>اقرأ العنوان والمفتاح من النافذة السوداء</h2>
+      <p>ستظهر نافذة فيها سطر <code>IPv4</code> (مثل 192.168.1.20) وسطر <b class="gold">المفتاح</b>. اترك النافذة مفتوحة.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="num">٣</div>
+    <div class="body">
+      <h2>أدخلهما في التطبيق</h2>
+      <p>في روّنق: «خدمتي الخاصة» ← العنوان <code>http://192.168.1.20:8080/v1</code> ← المفتاح كما هو.</p>
+    </div>
+  </div>
+</div>
+
+<div class="note">
+  <b>إن ظهر تنبيه من ويندوز</b> عن السماح للتطبيق بالشبكة، اختر «السماح». وإذا لم يعمل الاتصال، شغّل الملف كمسؤول مرة واحدة (زر يمين ← تشغيل كمسؤول) ليفتح المنفذ.<br>
+  <b>الهاتف واللابتوب</b> يجب أن يكونا على نفس شبكة الواي فاي.
+</div>
+
+<footer>روّنق · دفترك الصوتي</footer>
+</body>
+</html>
