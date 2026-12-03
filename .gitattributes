@@ -1,2 +1,5 @@
 # Fixtures are compared byte for byte (\n line ends) on every platform, Windows checkouts too.
 Tests/fixtures/** -text
+
+# Windows batch files must keep CRLF line endings on every platform.
+*.bat text eol=crlf
