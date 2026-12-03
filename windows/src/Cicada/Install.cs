@@ -9,7 +9,7 @@ static class Install
 {
     public static string Folder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "Rawnaq");
     public static string Exe => Path.Combine(Folder, "Rawnaq.exe");
-    const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Cicada";
+    const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Rawnaq";
     public const string Mutex = "com.wquguru.cicada";
 
     public static string? InstalledVersion()
