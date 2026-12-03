@@ -1,0 +1,18 @@
+Rawnaq (روّنق)
+==============
+
+This product is a modified fork of Cicada (https://github.com/wquguru/cicada),
+Copyright the Cicada authors, licensed under the Apache License, Version 2.0.
+A copy of that license is in LICENSE.
+
+Modifications made in this fork, by the Rawnaq project:
+- Arabic (ar) user interface, right-to-left layout, Arabic plural rules.
+- Branding changed to Rawnaq / روّنق (app name, application id com.seemoova.rawnaq, versioning).
+- OpenAI added as a first-class provider and made the default provider; the
+  self-hosted (OpenAI-compatible) provider remains; Ling is an ordinary option,
+  no longer the default.
+- Upstream agent instruction files (AGENTS.md, CLAUDE.md, .claude/) removed; they
+  are not part of the product.
+- Translations of the user interface and documentation added or changed.
+
+No other warranty or support is offered by the upstream authors for this fork.
