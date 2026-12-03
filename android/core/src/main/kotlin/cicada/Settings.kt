@@ -6,7 +6,7 @@ class AppSettings(
     var target: String = "system",
     var notesLanguage: String = "system",
     var model: String = LingClient.DEFAULT_MODEL,
-    var aiProvider: String = "openai",
+    var aiProvider: String = "ling",
     var aiModels: MutableMap<String, String> = mutableMapOf(),
     var aiHearModels: MutableMap<String, String> = mutableMapOf(),
     var aiVoiceModels: MutableMap<String, String> = mutableMapOf(),

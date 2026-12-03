@@ -8,7 +8,7 @@ public sealed class AppSettings
     [JsonPropertyName("target")] public string Target { get; set; } = "system";
     [JsonPropertyName("notesLanguage")] public string NotesLanguage { get; set; } = "system";
     [JsonPropertyName("model")] public string Model { get; set; } = LingClient.DefaultModel;
-    [JsonPropertyName("aiProvider")] public string AiProvider { get; set; } = "openai";
+    [JsonPropertyName("aiProvider")] public string AiProvider { get; set; } = "ling";
     [JsonPropertyName("aiModels")] public Dictionary<string, string> AiModels { get; set; } = [];
     [JsonPropertyName("aiHearModels")] public Dictionary<string, string> AiHearModels { get; set; } = [];
     [JsonPropertyName("aiVoiceModels")] public Dictionary<string, string> AiVoiceModels { get; set; } = [];
