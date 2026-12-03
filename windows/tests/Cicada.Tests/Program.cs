@@ -1952,10 +1952,12 @@ static class Tests
         Equal("qwen/qwen3.8-omni-flash", c.HearModel, "hear");
         Equal("inclusionai/ling-3.0-flash", c.TextModel, "text");
         Equal("google/gemini-3.8-flash-tts", c.VoiceModel, "voice");
-        var ling = new AppSettings().AIConfig();
+        var fresh = new AppSettings().AIConfig();
+        Equal(("gpt-audio-1.5", "gpt-5.4-mini"), (fresh.HearModel, fresh.TextModel), "OpenAI is the default");
+        var ling = new AppSettings { AiProvider = "ling" }.AIConfig();
         Equal(("Ming-3.0-audio-flash", "Ling-3.1-flash"), (ling.HearModel, ling.TextModel), "Ling");
         Equal("Ling-3.0-flash", new AppSettings { Model = "Ling-3.0-flash" }.AIConfig().TextModel, "Ling keeps its own key");
-        Equal("ling", AIProvider.Named("openai").Id, "OpenAI isn't offered: Ling");
+        Equal("openai", AIProvider.Named("openai").Id, "OpenAI is offered");
         Equal(0.6, AIProvider.Ling.Spacing, "Ling's gate");
         Equal(0.1, AIProvider.ZenMux.Spacing, "the aggregators'");
     }
