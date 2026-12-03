@@ -88,10 +88,12 @@ object ProviderTests {
         equal("qwen/qwen3.8-omni-flash", c.hearModel, "hear")
         equal("inclusionai/ling-3.0-flash", c.textModel, "text")
         equal("google/gemini-3.8-flash-tts", c.voiceModel, "voice")
-        val ling = AppSettings().aiConfig()
+        val fresh = AppSettings().aiConfig()
+        equal("gpt-audio-1.5" to "gpt-5.4-mini", fresh.hearModel to fresh.textModel, "OpenAI is the default")
+        val ling = AppSettings(aiProvider = "ling").aiConfig()
         equal("Ming-3.0-audio-flash" to "Ling-3.1-flash", ling.hearModel to ling.textModel, "Ling")
         equal("Ling-3.0-flash", AppSettings(model = "Ling-3.0-flash").aiConfig().textModel, "Ling's model")
-        equal("ling", Providers.named("openai").id, "no OpenAI")
+        equal("openai", Providers.named("openai").id, "OpenAI is offered")
     }
 
     fun chosenAndCustom() {

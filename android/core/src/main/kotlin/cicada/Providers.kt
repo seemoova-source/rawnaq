@@ -32,7 +32,9 @@ object Providers {
 
     val OPENAI = Provider("openai", "OpenAI", "https://api.openai.com/v1/", "https://platform.openai.com/api-keys",
         textModels = listOf(Model("gpt-5.4-mini", "够用、更省"), Model("gpt-5.5", "更准")),
-        hearModels = listOf(Model("gpt-audio-1.5", "实时纪要")))
+        hearModels = listOf(Model("gpt-audio-1.5", "实时纪要")),
+        voiceModels = listOf(Model("gpt-4o-mini-tts", "效果和价格最均衡")),
+        voices = listOf(CloudVoice("alloy", "女"), CloudVoice("onyx", "男")))
 
     val OPENROUTER = Provider("openrouter", "OpenRouter", "https://openrouter.ai/api/v1/", "https://openrouter.ai/settings/keys",
         textModels = listOf(Model("inclusionai/ling-3.1-flash", "和 Ling 同款"), Model("qwen/qwen3.8-flash", "中文好")),

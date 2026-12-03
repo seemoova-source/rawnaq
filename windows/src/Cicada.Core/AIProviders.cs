@@ -19,7 +19,8 @@ public sealed record AIProvider(string Id, string Name, string? Base, string? Si
         Clones: true, Spacing: 0.6);
 
     public static readonly AIProvider OpenAi = new("openai", "OpenAI", "https://api.openai.com/v1/", "https://platform.openai.com/api-keys",
-        [new("gpt-5.4-mini", "够用、更省"), new("gpt-5.5", "更准")], [new("gpt-audio-1.5", "实时纪要")], [], []);
+        [new("gpt-5.4-mini", "够用、更省"), new("gpt-5.5", "更准")], [new("gpt-audio-1.5", "实时纪要")],
+        [new("gpt-4o-mini-tts", "效果和价格最均衡")], [new("alloy", "女"), new("onyx", "男")]);
 
     public static readonly AIProvider OpenRouter = new("openrouter", "OpenRouter", "https://openrouter.ai/api/v1/", "https://openrouter.ai/settings/keys",
         [new("inclusionai/ling-3.1-flash", "和 Ling 同款"), new("qwen/qwen3.8-flash", "中文好")],
