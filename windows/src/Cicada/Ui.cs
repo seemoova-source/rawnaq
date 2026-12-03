@@ -598,7 +598,7 @@ static class AppIcon
 
     static System.Windows.Media.Imaging.BitmapFrame? Load()
     {
-        try { return System.Windows.Media.Imaging.BitmapFrame.Create(new Uri("pack://application:,,,/cicada.ico")); }
+        try { return System.Windows.Media.Imaging.BitmapFrame.Create(new Uri("pack://application:,,,/rawnaq.ico")); }
         catch { return null; }
     }
 
@@ -610,7 +610,7 @@ static class AppIcon
     {
         try
         {
-            var d = System.Windows.Media.Imaging.BitmapDecoder.Create(new Uri("pack://application:,,,/cicada.ico"), System.Windows.Media.Imaging.BitmapCreateOptions.None, System.Windows.Media.Imaging.BitmapCacheOption.OnLoad);
+            var d = System.Windows.Media.Imaging.BitmapDecoder.Create(new Uri("pack://application:,,,/rawnaq.ico"), System.Windows.Media.Imaging.BitmapCreateOptions.None, System.Windows.Media.Imaging.BitmapCacheOption.OnLoad);
             return d.Frames.OrderByDescending(f => f.PixelWidth).First();
         }
         catch { return null; }

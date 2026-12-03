@@ -257,7 +257,7 @@ sealed class Controller
     {
         try
         {
-            var info = Application.GetResourceStream(new Uri("pack://application:,,,/cicada.ico"));
+            var info = Application.GetResourceStream(new Uri("pack://application:,,,/rawnaq.ico"));
             return new System.Drawing.Icon(info!.Stream, 32, 32);
         }
         catch { return System.Drawing.SystemIcons.Application; }

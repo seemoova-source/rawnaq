@@ -9,7 +9,7 @@
     <UseWindowsForms>true</UseWindowsForms>
     <AssemblyName>Cicada</AssemblyName>
     <RootNamespace>Cicada.App</RootNamespace>
-    <ApplicationIcon>Assets/cicada.ico</ApplicationIcon>
+    <ApplicationIcon>Assets/rawnaq.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <SelfContained>true</SelfContained>
@@ -30,7 +30,7 @@
     <EmbeddedResource Include="../../../Resources/**/Localizable.strings*" LogicalName="strings/%(RecursiveDir)%(Filename)%(Extension)" />
     <EmbeddedResource Include="Strings/**/Windows.strings" LogicalName="strings/%(RecursiveDir)%(Filename)%(Extension)" />
     <!-- Both made by scripts/build.sh from docs/icon.png and Resources/sample/sample.m4a; committed so CI on Windows needs no Mac tools. -->
-    <Resource Include="Assets/cicada.ico" Link="cicada.ico" />
+    <Resource Include="Assets/rawnaq.ico" Link="rawnaq.ico" />
     <!-- The voiceprint model (scripts/compress-voiceprint.py; WeSpeaker, CC BY 4.0), inside the exe so
          single-file compression shrinks it too. -->
     <EmbeddedResource Include="Assets/voiceprint.onnx" LogicalName="voiceprint.onnx" />
