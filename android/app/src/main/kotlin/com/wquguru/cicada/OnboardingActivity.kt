@@ -142,6 +142,8 @@ class OnboardingActivity : Activity() {
 
     private fun keyStep(): View {
         val app = cicada
+        val p = Providers.named(app.settings.aiProvider)
+        val custom = p.id == "custom"
         val status = ui.text("", 13f, Palette.secondary)
         lateinit var submit: () -> Unit
         val box = ui.keyField { submit() }
@@ -162,7 +164,9 @@ class OnboardingActivity : Activity() {
             field.background = ui.rounded(Palette.card, 16, if (problem) Palette.link else Palette.outline, 2)
             if (problem) status.announceForAccessibility(text)
         }
-        showStatus(LF("加密存在这台手机上，只发给 %@", app.ling.serviceName), false)
+        box.hint = if (custom) L("地址") else LF("粘贴 %@ 的 key", p.name)
+        if (custom) showStatus(L("本机和局域网服务可不填"), false)
+        else showStatus(LF("加密存在这台手机上，只发给 %@", app.ling.serviceName), false)
         var imeShown = false
         box.viewTreeObserver.addOnGlobalLayoutListener {
             val ime = box.rootWindowInsets?.isVisible(android.view.WindowInsets.Type.ime()) == true
@@ -188,12 +192,22 @@ class OnboardingActivity : Activity() {
             other.removeAllViews()
             if (tried && !app.ling.aiCheck.running && (text.isEmpty() || text == app.ling.currentKey())) { checkShown = null; next(); return@submit }
             if (!tried && keepsSavedKey(text, app.ling.currentKey(), app.ling.keyState)) { checkShown = null; next(); return@submit }
-            if (AiServiceActivity.keyHint(ui, text, "ling", status, other) { tried = true; checkKey = null; status.text = L("正在检查…") }) {
+            if (custom) {
+                if (text.isEmpty()) { showStatus(L("填上地址和模型"), true); return@submit }
+                app.settings.aiCustomBase = text
+                app.saveSettings()
+                app.setAiProvider("custom", check = false)
+                app.aiChanged(check = false)
+                checkShown = null
+                next()
+                return@submit
+            }
+            if (AiServiceActivity.keyHint(ui, text, p.id, status, other) { tried = true; checkKey = null; status.text = L("正在检查…") }) {
                 field.background = ui.rounded(Palette.card, 16, Palette.link, 2)
                 return@submit
             }
-            if (!text.startsWith("sk-")) { showStatus(L("要粘贴 sk- 开头的 Ling key"), true); return@submit }
-            app.setAiProvider("ling", check = false)
+            if (!text.startsWith("sk-")) { showStatus(L("key 不对"), true); return@submit }
+            app.setAiProvider(p.id, check = false)
             app.key.save(text)
             app.ling.keyChanged()
             tried = true
@@ -217,17 +231,22 @@ class OnboardingActivity : Activity() {
             setPadding(ui.dp(12), 0, ui.dp(12), 0)
             addView(ui.text(L("打开"), 15f, Palette.link, bold = true))
             addView(ui.icon(R.drawable.i_external, 16, Palette.link), LinearLayout.LayoutParams(ui.dp(16), ui.dp(16)).apply { leftMargin = ui.dp(4) })
-            contentDescription = L("打开 Ling 开放平台")
-            ui.tappable(this, 24) { try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://chat.ant-ling.com/platform/api"))) } catch (_: Exception) {} }
+            contentDescription = LF("打开 %@", p.name)
+            ui.tappable(this, 24) { try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(p.site ?: ""))) } catch (_: Exception) {} }
         }
+        val chips = ui.segmented(listOf("openai" to "OpenAI", "custom" to L("自定义服务"), "openrouter" to "OpenRouter", "zenmux" to "ZenMux"), p.id) { id ->
+            app.setAiProvider(id, check = false)
+            app.aiChanged(check = false)
+            shown = null
+            render()
+        }
+        val lead = if (custom) L("填上地址和模型") else L("识别、翻译和纪要都靠它，大约 1 分钟")
         val content = ui.stack(20,
             ui.logo(64),
-            intro(L("接上 Ling"), L("识别、翻译和纪要都靠它，大约 1 分钟")),
-            ui.group(listOf(stepRow(1, L("打开 Ling 开放平台"), open), stepRow(2, L("点“创建令牌”，复制 sk- 开头的 Ling key")), stepRow(3, L("回到这里粘贴")))),
-            ui.stack(8, ui.text(L("Ling key"), 13f, Palette.body, bold = true).apply { setPadding(ui.dp(4), 0, 0, 0); labelFor = View.generateViewId().also { box.id = it } }, field, status.apply { setPadding(ui.dp(4), 0, 0, 0) }, other, steps),
-            ui.textButton(L("用不了 Ling？"), Palette.link) { otherService() }.apply {
-                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)
-            })
+            intro(p.name, lead),
+            chips,
+            if (custom) ui.stack(8, field, status.apply { setPadding(ui.dp(4), 0, 0, 0) }, other, steps)
+            else ui.stack(8, ui.group(listOf(stepRow(1, LF("打开 %@", p.name), open), stepRow(2, LF("粘贴 %@ 的 key", p.name)), stepRow(3, L("回到这里粘贴")))), field, status.apply { setPadding(ui.dp(4), 0, 0, 0) }, other, steps))
         return frame(content, ui.button(L("继续"), "primary") { submit() })
     }
 
