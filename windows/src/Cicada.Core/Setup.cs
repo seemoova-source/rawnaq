@@ -23,7 +23,7 @@ public static class SetupPlan
         catch { return false; }
     }
 
-    public static string ShortcutName(string language) => language == "zh-Hans" ? "知了" : "Cicada";
-    public static readonly string[] ShortcutNames = ["知了", "Cicada"];
+    public static string ShortcutName(string language) => "روّنق";
+    public static readonly string[] ShortcutNames = ["روّنق", "Rawnaq"];
     public const string DisplayName = "知了 Cicada";
 }

@@ -16,7 +16,7 @@ sealed class Hotkey : IDisposable
     public Hotkey(Action pressed)
     {
         this.pressed = pressed;
-        source = new HwndSource(new HwndSourceParameters("CicadaHotkey") { ParentWindow = new IntPtr(-3), Width = 0, Height = 0 });
+        source = new HwndSource(new HwndSourceParameters("RawnaqHotkey") { ParentWindow = new IntPtr(-3), Width = 0, Height = 0 });
         source.AddHook(Hook);
         Registered = RegisterHotKey(source.Handle, Id, ModControl | ModAlt | ModNoRepeat, VkL);
         Log.Debug($"hotkey: {(Registered ? "registered" : "taken")} {Label}");
@@ -41,7 +41,7 @@ sealed class Hotkey : IDisposable
 static class AutoStart
 {
     const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
-    static string Name => Paths.Dev ? "Cicada Dev" : "Cicada";
+    static string Name => Paths.Dev ? "Rawnaq Dev" : "Rawnaq";
     static string Command(string exe) => $"\"{exe}\" --background" + (Paths.Dev ? " --dev" : "");
 
     public static void Refresh()

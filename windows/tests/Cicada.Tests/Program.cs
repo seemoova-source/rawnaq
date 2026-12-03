@@ -38,17 +38,17 @@ static class Tests
 
     public static void SetupDecidesFromWhereItRuns()
     {
-        const string home = @"C:\Users\a\AppData\Local\Programs\Cicada\Cicada.exe";
-        const string download = @"C:\Users\a\Downloads\Cicada-1.1.0-Windows-x64.exe";
+        const string home = @"C:\Users\a\AppData\Local\Programs\Rawnaq\Rawnaq.exe";
+        const string download = @"C:\Users\a\Downloads\Rawnaq-1.1.0-Windows-x64.exe";
         Equal(SetupPlan.Step.Run, SetupPlan.Decide(false, home, home, "1.4.0", "1.4.0"), "the installed copy just runs");
-        Equal(SetupPlan.Step.Run, SetupPlan.Decide(false, @"c:\users\A\appdata\local\programs\cicada\CICADA.EXE", home, "1.4.0", "1.4.0"), "paths compare without case");
+        Equal(SetupPlan.Step.Run, SetupPlan.Decide(false, @"c:\users\A\appdata\local\programs\rawnaq\RAWNAQ.EXE", home, "1.4.0", "1.4.0"), "paths compare without case");
         Equal(SetupPlan.Step.Run, SetupPlan.Decide(true, download, home, null, "1.4.0"), "a dev build never installs");
         Equal(SetupPlan.Step.Install, SetupPlan.Decide(false, download, home, null, "1.4.0"), "nothing installed: install");
         Equal(SetupPlan.Step.Upgrade, SetupPlan.Decide(false, download, home, "1.3.9", "1.4.0"), "older installed: upgrade");
         Equal(SetupPlan.Step.Open, SetupPlan.Decide(false, download, home, "1.4.0", "1.4.0"), "same version: open it");
         Equal(SetupPlan.Step.Open, SetupPlan.Decide(false, download, home, "1.10.0", "1.9.0"), "never downgrade");
-        Equal("知了", SetupPlan.ShortcutName("zh-Hans"), "Chinese shortcut");
-        Equal("Cicada", SetupPlan.ShortcutName("ja"), "other languages");
+        Equal("روّنق", SetupPlan.ShortcutName("zh-Hans"), "the fork's shortcut name");
+        Equal("روّنق", SetupPlan.ShortcutName("ja"), "every language gets the fork's name");
     }
 
     public static void StringsLoadFromAReader()
@@ -1748,23 +1748,23 @@ static class Tests
         Check(UpdateChecker.ShouldNotify("1.2.0", "1.1.0", false), "a newer version");
         Check(!UpdateChecker.ShouldNotify("1.1.0", "1.1.0", false), "already told");
         Check(!UpdateChecker.ShouldNotify("1.1.0", null, true), "held while listening");
-        Equal("ab12", UpdateChecker.ChecksumFor("ff00  Cicada-1.1.0-Windows-ARM64.exe\nAB12 *Cicada-1.1.0-Windows-x64.exe\n", "Cicada-1.1.0-Windows-x64.exe"), "sha256sum line");
-        Equal(null, UpdateChecker.ChecksumFor("ff00  Cicada-1.1.0-Windows-ARM64.exe", "Cicada-1.1.0-Windows-x64.exe"), "other file");
+        Equal("ab12", UpdateChecker.ChecksumFor("ff00  Cicada-1.1.0-Windows-ARM64.exe\nAB12 *Rawnaq-1.1.0-Windows-x64.exe\n", "Rawnaq-1.1.0-Windows-x64.exe"), "sha256sum line");
+        Equal(null, UpdateChecker.ChecksumFor("ff00  Cicada-1.1.0-Windows-ARM64.exe", "Rawnaq-1.1.0-Windows-x64.exe"), "other file");
     }
 
     public static async Task UpdateDownloadChecksTheInstaller()
     {
         var dir = Directory.CreateTempSubdirectory("cicada-upd-").FullName;
-        var exe = Path.Combine(dir, "Cicada-1.1.0-Windows-x64.exe");
+        var exe = Path.Combine(dir, "Rawnaq-1.1.0-Windows-x64.exe");
         File.WriteAllText(exe, "installer");
         var sha = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(exe)));
-        File.WriteAllText(Path.Combine(dir, "checksums.txt"), $"{sha}  Cicada-1.1.0-Windows-x64.exe\n");
-        File.WriteAllText(Path.Combine(dir, "bad.txt"), "0000  Cicada-1.1.0-Windows-x64.exe\n");
+        File.WriteAllText(Path.Combine(dir, "checksums.txt"), $"{sha}  Rawnaq-1.1.0-Windows-x64.exe\n");
+        File.WriteAllText(Path.Combine(dir, "bad.txt"), "0000  Rawnaq-1.1.0-Windows-x64.exe\n");
         var checker = new UpdateChecker(null, _ => { });
         var u = new UpdateChecker.Update("1.1.0", "https://example.com", null, 9, new Uri(exe).AbsoluteUri, new Uri(Path.Combine(dir, "checksums.txt")).AbsoluteUri);
         var got = await checker.Download(u);
         Equal("installer", File.ReadAllText(got), "downloaded copy");
-        Check(got != exe && Path.GetFileName(got) == "Cicada-1.1.0-Windows-x64.exe", "into its own folder, same name");
+        Check(got != exe && Path.GetFileName(got) == "Rawnaq-1.1.0-Windows-x64.exe", "into its own folder, same name");
         try { await checker.Download(u with { Checksums = new Uri(Path.Combine(dir, "bad.txt")).AbsoluteUri }); throw new Exception("bad checksum accepted"); }
         catch (UpdateChecker.Failure f) { Equal("下载的文件校验不通过", f.Key, "bad checksum refused"); }
         try { await checker.Download(u with { Setup = null }); throw new Exception("zip-only accepted"); }

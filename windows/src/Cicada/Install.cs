@@ -7,8 +7,8 @@ namespace Cicada.App;
 
 static class Install
 {
-    public static string Folder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "Cicada");
-    public static string Exe => Path.Combine(Folder, "Cicada.exe");
+    public static string Folder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "Rawnaq");
+    public static string Exe => Path.Combine(Folder, "Rawnaq.exe");
     const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Cicada";
     public const string Mutex = "com.wquguru.cicada";
 
@@ -25,7 +25,7 @@ static class Install
     {
         if (DebugServer.Send("setup quit") is null && !Running()) return;
         using var m = new Mutex(false, Mutex);
-        try { if (!m.WaitOne(TimeSpan.FromSeconds(30))) throw new IOException("Cicada didn't quit"); }
+        try { if (!m.WaitOne(TimeSpan.FromSeconds(30))) throw new IOException("Rawnaq didn't quit"); }
         catch (AbandonedMutexException) { }
         m.ReleaseMutex();
         Log.Debug("setup: the running copy quit");
