@@ -7,11 +7,14 @@ cd /d "%~dp0"
 echo ============================================
 echo   روّنق بريدج - تشغيل سريع
 echo ============================================
+echo   Rawnaq Bridge (English): keep this window open. Copy the URL and the Key printed
+echo   below into the app. First run installs what it needs, it may take a few minutes.
 echo.
 
 where python >nul 2>nul
 if errorlevel 1 (
   echo [خطأ] بايثون غير مثبّت. نزّله من python.org وفعّل "Add python.exe to PATH" أثناء التثبيت.
+  echo [ERROR] Python is not installed. Install it from python.org and tick "Add python.exe to PATH".
   pause
   exit /b 1
 )
