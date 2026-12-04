@@ -4,16 +4,34 @@ $ErrorActionPreference = 'Stop'
 $root = if ($env:RAWNQ_HOME) { $env:RAWNQ_HOME } else { 'D:\rawnaq-models-test' }
 $failed = $false
 
-function Wait-Ready([string]$url, [int]$tries) {
+function Wait-Ready([string]$url, [int]$tries, [switch]$AnyAnswer) {
     for ($i = 0; $i -lt $tries; $i++) {
         Start-Sleep -Seconds 3
-        try { $null = Invoke-WebRequest -Uri $url -TimeoutSec 5 -UseBasicParsing; return $true }
+        try { $r = Invoke-WebRequest -Uri $url -TimeoutSec 5 -UseBasicParsing; if ($r.StatusCode -eq 200) { return $true } }
         catch {
-            # An error answer still means the port is listening; a refused connection means it is not.
-            if ($_.Exception.Message -notmatch 'refused|Unable to connect|No connection could be made|forcibly closed') { return $true }
+            $code = 0
+            if ($_.Exception.Response) { $code = [int]$_.Exception.Response.StatusCode }
+            # 503 on /v1/models means the port is up and the model is still loading: keep waiting.
+            if ($AnyAnswer -and $code -ne 0) { return $true }
         }
     }
     return $false
+}
+
+function Ask-Llama([string]$body, [int]$tries) {
+    for ($i = 0; $i -lt $tries; $i++) {
+        try {
+            return Invoke-RestMethod -Uri 'http://127.0.0.1:8080/v1/chat/completions' -Method Post -ContentType 'application/json; charset=utf-8' `
+                -Body ([Text.Encoding]::UTF8.GetBytes($body)) -TimeoutSec 600
+        } catch {
+            $code = 0
+            if ($_.Exception.Response) { $code = [int]$_.Exception.Response.StatusCode }
+            if ($code -ne 503) { throw }
+            Write-Host "== still loading (503), waiting"
+            Start-Sleep -Seconds 5
+        }
+    }
+    throw 'llama-server kept answering 503'
 }
 
 # ---- llama.cpp answers a prompt -------------------------------------------------------------
@@ -24,9 +42,9 @@ $log = Join-Path $root 'llama.log'
 $proc = Start-Process -FilePath $llama -PassThru -RedirectStandardOutput $log -RedirectStandardError (Join-Path $root 'llama.err') `
     -ArgumentList @('-m', $text, '--host', '127.0.0.1', '--port', '8080', '-c', '4096', '-t', '4', '--alias', 'rawnaq-local')
 try {
-    if (-not (Wait-Ready 'http://127.0.0.1:8080/v1/models' 80)) { throw 'llama-server never answered on 8080' }
+    if (-not (Wait-Ready 'http://127.0.0.1:8080/v1/models' 120)) { throw 'llama-server never loaded the model on 8080' }
     $body = @{ model = 'rawnaq-local'; messages = @(@{ role = 'user'; content = 'اكتب جملة واحدة قصيرة بالعربية عن القهوة.' }); max_tokens = 60 } | ConvertTo-Json -Depth 6
-    $reply = Invoke-RestMethod -Uri 'http://127.0.0.1:8080/v1/chat/completions' -Method Post -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($body)) -TimeoutSec 600
+    $reply = Ask-Llama $body 60
     $answer = $reply.choices[0].message.content
     Write-Host "== answer: $answer"
     if ([string]::IsNullOrWhiteSpace($answer)) { throw 'llama-server answered nothing' }
@@ -46,7 +64,7 @@ Write-Host "== whisper-server $whisper"
 $wproc = Start-Process -FilePath $whisper -PassThru -RedirectStandardOutput (Join-Path $root 'whisper.log') -RedirectStandardError (Join-Path $root 'whisper.err') `
     -ArgumentList @('-m', $hear, '--host', '127.0.0.1', '--port', '8081', '-t', '4')
 try {
-    if (-not (Wait-Ready 'http://127.0.0.1:8081/' 60)) { throw 'whisper-server never answered on 8081' }
+    if (-not (Wait-Ready 'http://127.0.0.1:8081/' 60 -AnyAnswer)) { throw 'whisper-server never answered on 8081' }
     $out = & curl.exe -s -F "file=@$clip" -F 'response_format=json' -F 'temperature=0' 'http://127.0.0.1:8081/inference'
     Write-Host "== heard: $out"
     if ([string]::IsNullOrWhiteSpace($out) -or $out -notmatch '"text"') { throw 'whisper-server answered nothing' }
