@@ -97,7 +97,7 @@ sealed class ModelWindow : Window
             Dispatcher.Invoke(() =>
             {
                 headline.Text = L("ما قدرناش نجهّز الموديل");
-                what.Text = L("التنزيل وقف. اللي وصل محفوظ، وهيكمّل من مكانه لما تفتح التطبيق تاني.");
+                what.Text = L("التنزيل وقف. اللي وصل محفوظ، وهيكمّل من مكانه لما تفتح التطبيق تاني.") + (ModelSetup.LastError is { } why ? "\n" + why : "") + "\n" + "ممكن تنزّل الملفات بإيدك وتحطها جنب Rawnaq.exe، في المجلد: " + AppContext.BaseDirectory;
                 size.Text = "";
                 bar.IsIndeterminate = false;
                 bar.Value = 0;

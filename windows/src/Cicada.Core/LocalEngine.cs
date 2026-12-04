@@ -144,8 +144,7 @@ public sealed class LocalEngine : IDisposable
             form.Add(audio, "file", "audio.wav");
             form.Add(new StringContent("json"), "response_format");
             form.Add(new StringContent("0"), "temperature");
-            if (!string.IsNullOrWhiteSpace(language) && language is not ("auto" or "system"))
-                form.Add(new StringContent(language), "language");
+            form.Add(new StringContent(!string.IsNullOrWhiteSpace(language) && language is not ("auto" or "system") ? language : "auto"), "language");
             using var res = await Http.PostAsync($"http://127.0.0.1:{HearPort}/inference", form, cancel);
             var body = await res.Content.ReadAsStringAsync(cancel);
             if (!res.IsSuccessStatusCode) { Log.Debug($"local: whisper answered {(int)res.StatusCode}"); return null; }

@@ -65,6 +65,7 @@ public static class ModelSetup
         }
         catch (Exception e) { Log.Debug($"models: cannot make the folders ({e.GetType().Name})"); return false; }
 
+        ImportBeside();
         var total = Pieces.Sum(p => p.Size);
         long done = 0;
         foreach (var piece in Pieces)
@@ -88,6 +89,43 @@ public static class ModelSetup
 
         progress?.Report(new("تم", total, total));
         return Ready;
+    }
+
+    /// <summary>The last reason a fetch failed, in plain Arabic, for the screen to show.</summary>
+    public static string? LastError { get; private set; }
+
+    /// <summary>Folders where a person can drop the downloaded files by hand: next to the app, in models\ or downloads\.</summary>
+    public static string[] BesideFolders
+    {
+        get
+        {
+            var exe = AppContext.BaseDirectory;
+            return [exe, Path.Combine(exe, "models"), Path.Combine(exe, "downloads")];
+        }
+    }
+
+    /// <summary>Files placed by hand next to the app are copied in, if their size matches, so a slow or blocked connection is not the end.</summary>
+    static void ImportBeside()
+    {
+        foreach (var piece in Pieces)
+        {
+            var target = Path.Combine(DownloadsDir, piece.Name);
+            if (File.Exists(target) && new FileInfo(target).Length == piece.Size) continue;
+            foreach (var folder in BesideFolders)
+            {
+                var from = Path.Combine(folder, piece.Name);
+                try
+                {
+                    if (File.Exists(from) && new FileInfo(from).Length == piece.Size)
+                    {
+                        Log.Debug($"models: found {piece.Name} in {folder}");
+                        File.Copy(from, target, overwrite: true);
+                        break;
+                    }
+                }
+                catch (Exception e) { Log.Debug($"models: copying {piece.Name} failed ({e.GetType().Name})"); }
+            }
+        }
     }
 
     static async Task<bool> HaveAsync(Piece piece, IProgress<Step>? progress, long done, long total, CancellationToken cancel)
@@ -126,7 +164,7 @@ public static class ModelSetup
                 await target.FlushAsync(cancel);
             }
             catch (OperationCanceledException) { Log.Debug("models: stopped"); return false; }
-            catch (Exception e) { Log.Debug($"models: {piece.Name} failed ({e.GetType().Name})"); return false; }
+            catch (Exception e) { LastError = $"{e.GetType().Name}: {e.Message}"; Log.Debug($"models: {piece.Name} failed ({e.GetType().Name})"); return false; }
         }
         return File.Exists(file) && new FileInfo(file).Length == piece.Size && Sha256(file) == piece.Sha256;
     }

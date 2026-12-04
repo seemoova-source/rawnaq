@@ -39,14 +39,46 @@ jobs:
         with:
           name: Rawnaq-windows
           path: windows/build/Rawnaq-win-*
+
+  e2e:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: Rawnaq-windows
+          path: art
+      - name: First launch, models, engine, hearing
+        shell: pwsh
+        run: |
+          $exe = (Resolve-Path art/Rawnaq-win-x64/Rawnaq.exe).Path
+          $wav = (Resolve-Path windows/scripts/qa-ar.wav).Path
+          windows/scripts/app-e2e.ps1 -Exe $exe -Wav $wav -Out "$PWD/e2e-out"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Rawnaq-windows-e2e
+          path: e2e-out
+
+  release:
+    needs: [build, e2e]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: Rawnaq-windows
+          path: art
       - name: Release x64 zip
-        if: github.event_name == 'push'
-        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cd windows/build
-          7z a -tzip ../../rawnaq-1.0.0-windows-x64-v6.zip Rawnaq-win-x64 >/dev/null
-          cd ../..
-          gh release view v1.0.0-dev6 >/dev/null 2>&1 || gh release create v1.0.0-dev6 --title "rawnaq v6" --notes "روّنق: no paths left to the upstream project, our own changelog and modification notice, and the local engine that runs the model on this PC." --target "$GITHUB_SHA"
-          gh release upload v1.0.0-dev6 rawnaq-1.0.0-windows-x64-v6.zip --clobber
+          V=$(cat VERSION)
+          N=rawnaq-$V-windows-x64
+          mv art/Rawnaq-win-x64 art/$N
+          (cd art && zip -qr ../$N.zip $N)
+          gh release view v$V-windows >/dev/null 2>&1 || gh release create v$V-windows --prerelease --title "rawnaq $V windows" --notes "روّنق $V لويندوز: الواجهة بالعربي من أول تشغيل، من غير مفتاح ولا دفع، والموديل بينزل لوحده مع شريط تقدّم." --target "$GITHUB_SHA"
+          gh release upload v$V-windows $N.zip --clobber

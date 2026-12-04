@@ -8,7 +8,7 @@ public sealed class AppSettings
     [JsonPropertyName("target")] public string Target { get; set; } = "system";
     [JsonPropertyName("notesLanguage")] public string NotesLanguage { get; set; } = "system";
     [JsonPropertyName("model")] public string Model { get; set; } = LingClient.DefaultModel;
-    [JsonPropertyName("aiProvider")] public string AiProvider { get; set; } = "openrouter";
+    [JsonPropertyName("aiProvider")] public string AiProvider { get; set; } = "local";
     [JsonPropertyName("aiModels")] public Dictionary<string, string> AiModels { get; set; } = [];
     [JsonPropertyName("aiHearModels")] public Dictionary<string, string> AiHearModels { get; set; } = [];
     [JsonPropertyName("aiVoiceModels")] public Dictionary<string, string> AiVoiceModels { get; set; } = [];
@@ -20,7 +20,7 @@ public sealed class AppSettings
     [JsonPropertyName("aiCustomNotesOwn")] public bool AiCustomNotesOwn { get; set; }
     [JsonPropertyName("aiCustomNotesBase")] public string AiCustomNotesBase { get; set; } = "";
     [JsonIgnore] public bool GoogleOff => AiProvider == "custom" && AiCustomOnly;
-    [JsonIgnore] public string ListenSourceValue { get; set; } = ListenSource.System;
+    [JsonIgnore] public string ListenSourceValue { get; set; } = ListenSource.Room;
     [JsonIgnore] public string Listens => ListenSource.Parse(ListenSourceValue);
     [JsonIgnore] public bool ListensToRoom => Listens == ListenSource.Room;
     [JsonIgnore] public bool HearsBoth => Listens == ListenSource.Both;
@@ -30,7 +30,7 @@ public sealed class AppSettings
     [JsonPropertyName("onboarded")] public bool Onboarded { get; set; } = true;
     [JsonPropertyName("heardSystemAudio")] public bool HeardSystemAudio { get; set; }
     [JsonPropertyName("sampleSeen")] public bool SampleSeen { get; set; }
-    [JsonPropertyName("uiLanguage")] public string UiLanguage { get; set; } = "system";
+    [JsonPropertyName("uiLanguage")] public string UiLanguage { get; set; } = "ar";
     [JsonPropertyName("subtitleSize")] public int SubtitleSize { get; set; } = 24;
     [JsonPropertyName("recordAudio")] public bool RecordAudio { get; set; } = true;
     [JsonPropertyName("exportOn")] public bool ExportOn { get; set; }
@@ -51,7 +51,7 @@ public sealed class AppSettings
     [JsonPropertyName("updateNotified")] public string? UpdateNotified { get; set; }
     [JsonPropertyName("cableSpeakerNotified")] public bool CableSpeakerNotified { get; set; }
 
-    [JsonIgnore] public string TargetCode => Target == "system" ? Languages.FromSystem(CultureInfo.CurrentUICulture.Name) : Target;
+    [JsonIgnore] public string TargetCode => Target == "system" ? "ar" : Target;
     public AIConfig AIConfig() => Cicada.AIConfig.From(this);
     [JsonIgnore] public string NotesCode => NotesLanguage == "system" ? TargetCode : NotesLanguage;
 
@@ -63,15 +63,16 @@ public sealed class AppSettings
             {
                 // Ling is not ours and is no longer offered: a settings file that still names it moves to the default service.
                 if (s.AiProvider == "ling") s.AiProvider = "openrouter";
+                if (s.UiLanguage == "system") s.UiLanguage = "ar";
                 // Nobody ever saved a key, and the models that ship with the app are on this PC: start there
                 // rather than on a hosted service that would ask for a key and a card.
-                if (s.AiProvider == "openrouter" && !AnyKeyFile() && LocalEngine.Present) s.AiProvider = "local";
+                if (s.AiProvider == "openrouter" && !AnyKeyFile()) s.AiProvider = "local";
                 return s;
             }
         }
         catch (Exception e) { Log.Debug($"settings: unreadable, defaults used ({e.GetType().Name})"); }
         // A first run on a machine that already has the models bundled opens on the engine on this PC.
-        return LocalEngine.Present ? new AppSettings { AiProvider = "local" } : new AppSettings();
+        return new AppSettings { AiProvider = "local" };
     }
 
     /// <summary>True when a key for any service was ever saved, so a hosted choice stays the user's.</summary>

@@ -104,7 +104,7 @@ sealed class Controller
     public Controller(Application application)
     {
         this.application = application;
-        var ui = Settings.UiLanguage == "system" ? null : Settings.UiLanguage;
+        var ui = Settings.UiLanguage == "system" ? "ar" : Settings.UiLanguage;
         Strings.Load(Bundled.Strings, ui);
         Key = new AIKey(new DpapiProtector(), service: () => Settings.AiProvider);
         Ling = new LingClient(Key, config: Settings.AIConfig) { ProxyHint = () => ProxyProbe.Hint(WinProxy.SystemOn) };
