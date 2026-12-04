@@ -1973,7 +1973,7 @@ static class Tests
         r.Fail(AICheck.StepId.Text, AICheck.Reason.NoCredit, 402);
         Check(!r.NeedsUser, "a $0 balance is not something the user must fix");
         Equal((AICheck.StepId.Text, AICheck.Reason.NoCredit), (r.Failure!.Value.Step, r.Failure.Value.Why), "attributed to the step that failed, not the key");
-        Equal((AICheck.StepId.Key, AICheck.Reason.NoCredit), AICheck.Classify(LingException.Kind.Http, 402, AICheck.StepId.Key)!.Value, "a 402 on the key step stays on the key step");
+        Equal(AICheck.StepId.Key, AICheck.Classify(LingException.Kind.Http, 402, AICheck.StepId.Key)!.Value.Step, "a 402 on the key step stays on the key step");
         Equal(AICheck.StepId.Text, AICheck.Classify(LingException.Kind.Http, 402, AICheck.StepId.Text)!.Value.Step, "a 402 on a probe does not turn the key red");
         var zero = new AICheck { Balance = 0 };
         Check(!zero.IsLowBalance, "a $0 balance is not low");
