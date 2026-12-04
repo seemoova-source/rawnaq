@@ -7,6 +7,20 @@ using Cicada;
 
 Environment.SetEnvironmentVariable("CICADA_HOME", Path.Combine(Path.GetTempPath(), "cicada-tests-" + Environment.ProcessId));
 Strings.Load(Path.Combine(AppContext.BaseDirectory, "Resources"), "zh-Hans");
+if (args.Length > 0 && args[0] == "models")
+{
+    // The real files from the real release, run by .github/workflows/models.yml, not by the unit tests.
+    var ok = await ModelSetup.EnsureAsync(new Progress<ModelSetup.Step>(step =>
+        Console.WriteLine($"{step.What}  {step.Done / 1_048_576}/{step.Total / 1_048_576} MB  {(step.Fraction * 100):0}%")));
+    var text = Path.Combine(LocalEngine.ModelsDir, LocalEngine.TextModel);
+    var hear = Path.Combine(LocalEngine.ModelsDir, LocalEngine.HearModel);
+    Console.WriteLine($"ready={ModelSetup.Ready} ok={ok}");
+    foreach (var file in new[] { text, hear, LocalEngine.TextExe, LocalEngine.HearExe })
+        Console.WriteLine($"{(File.Exists(file) ? "found  " : "MISSING")} {file} {(File.Exists(file) ? new FileInfo(file).Length : 0)}");
+    if (File.Exists(text)) Console.WriteLine("sha256 " + ModelSetup.Sha256(text));
+    return ok && ModelSetup.Ready ? 0 : 1;
+}
+
 int passed = 0, failed = 0;
 foreach (var m in typeof(Tests).GetMethods(BindingFlags.Public | BindingFlags.Static).OrderBy(m => m.MetadataToken))
 {
