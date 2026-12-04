@@ -75,7 +75,10 @@ class CicadaApp : Application() {
         Paths.root = filesDir
         Paths.log = File(cacheDir, if (BuildConfig.DEBUG) "cicada-dev-debug.log" else "cicada-debug.log")
         if (BuildConfig.DEBUG) Log.sink = { android.util.Log.d("Cicada", it) }
+        val firstRun = !Paths.settings.isFile
         settings = AppSettings.load()
+        // No key anywhere: this phone's own models, nothing to enter and nothing to pay.
+        if (LocalModels.applyDefault(settings, firstRun)) settings.save()
         SpeakerLabels.voices = settings.speakerVoices
         AppSettings.systemLanguages = {
             val list = android.content.res.Resources.getSystem().configuration.locales
@@ -138,7 +141,8 @@ class CicadaApp : Application() {
             override fun onActivityDestroyed(a: android.app.Activity) {}
         })
         Log.d("app: launch ${if (BuildConfig.DEBUG) "dev" else "release"} sdk=${Build.VERSION.SDK_INT}")
-        if (ling.hasKey) background.execute { ling.check() }
+        if (LocalModels.wanted(settings)) { LocalModels.onReady = { background.execute { ling.check() } }; if (LocalModels.filesPresent(this)) LocalModels.prepare(this) }
+        else if (ling.hasKey) background.execute { ling.check() }
         updates = AppUpdates(this)
         updates.start()
     }

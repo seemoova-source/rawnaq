@@ -19,6 +19,8 @@ android {
     }
     externalNativeBuild { ndkBuild { path = file("src/main/jni/Android.mk") } }
     androidResources { noCompress += "bin" }
+    // The engines are executables shipped as lib*.so: they must be unpacked to run.
+    packaging { jniLibs { useLegacyPackaging = true } }
     signingConfigs {
         if (releaseKeystore != null) create("release") {
             storeFile = releaseKeystore

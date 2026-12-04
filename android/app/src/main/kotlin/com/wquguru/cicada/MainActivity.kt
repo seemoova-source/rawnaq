@@ -38,6 +38,7 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         ui = Ui(this)
         if (!cicada.settings.onboarded) startActivity(Intent(this, OnboardingActivity::class.java))
+        if (LocalModels.wanted(cicada.settings) && !LocalModels.filesPresent(this)) startActivity(Intent(this, LocalModelsActivity::class.java))
         startFromTile = intent?.getStringExtra("start")
         top = FrameLayout(this); recent = FrameLayout(this)
         val body = ui.stack(8, top, recent).apply { setPadding(ui.dp(16), ui.dp(8), ui.dp(16), ui.dp(24)) }

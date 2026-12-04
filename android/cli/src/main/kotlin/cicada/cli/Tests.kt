@@ -18,6 +18,7 @@ object Tests {
         Paths.log = File(home, "debug.log")
         home.mkdirs()
         val tests: List<Pair<String, () -> Unit>> = listOf(
+            "theLocalAddressSplitsHearingFromText" to ::theLocalAddressSplitsHearingFromText,
             "sessionJsonMatchesTheMac" to ::sessionJsonMatchesTheMac,
             "todoOwnersShowInTheUiLanguage" to ::todoOwnersShowInTheUiLanguage,
             "readsAMacRecordAndWritesItBackByteForByte" to ::readsAMacRecord,
@@ -103,6 +104,42 @@ object Tests {
 
     private fun check(ok: Boolean, what: String) { if (!ok) throw AssertionError(what) }
     private fun <T> equal(expected: T, actual: T, what: String) { if (expected != actual) throw AssertionError("$what: expected «$expected», got «$actual»") }
+
+
+    fun theLocalAddressSplitsHearingFromText() {
+        fun backend(handler: (String, String, ByteArray) -> Pair<Int, String>): com.sun.net.httpserver.HttpServer {
+            val s = com.sun.net.httpserver.HttpServer.create(java.net.InetSocketAddress("127.0.0.1", 0), 0)
+            s.createContext("/") { x ->
+                val (st, body) = handler(x.requestMethod, x.requestURI.path, x.requestBody.readBytes())
+                val b = body.toByteArray(); x.sendResponseHeaders(st, b.size.toLong()); x.responseBody.use { it.write(b) }
+            }
+            s.start(); return s
+        }
+        var hearBody = ""
+        val text = backend { m, p, _ -> if (p.endsWith("/models")) 200 to """{"data":[{"id":"rawnaq-local"}]}""" else 200 to """{"choices":[{"message":{"content":"from llama"}}]}""" }
+        var said = "مرحبا بالعالم"
+        val hear = backend { _, p, b -> hearBody = String(b, Charsets.ISO_8859_1); check(p == "/inference", "whisper path"); 200 to Json.write(mapOf("text" to said), pretty = false) }
+        val proxy = LocalProxy("http://127.0.0.1:${text.address.port}/v1/", "http://127.0.0.1:${hear.address.port}/").start()
+        try {
+            fun post(body: String): Pair<Int, String> {
+                val c = java.net.URL(proxy.base + "chat/completions").openConnection() as java.net.HttpURLConnection
+                c.requestMethod = "POST"; c.doOutput = true; c.outputStream.use { it.write(body.toByteArray()) }
+                return c.responseCode to c.inputStream.readBytes().toString(Charsets.UTF_8)
+            }
+            val plain = post("""{"messages":[{"role":"user","content":"hi"}]}""")
+            check(plain.second.contains("from llama"), "text goes to llama")
+            val wav = java.util.Base64.getEncoder().encodeToString(ByteArray(64) { 7 })
+            val audio = """{"messages":[{"role":"user","content":[{"type":"input_audio","input_audio":{"data":"$wav","format":"wav"}},{"type":"text","text":"x"}]}]}"""
+            val heard = post(audio)
+            check(Json.parseObject(heard.second)!!["choices"].arr()[0].obj()!!["message"].obj()!!["content"] == said, "audio comes back as the transcript")
+            check(hearBody.contains("name=\"file\"") && hearBody.contains("response_format"), "multipart to whisper")
+            said = ""
+            check(post(audio).second.contains("NONE"), "silence is NONE")
+            val c = java.net.URL(proxy.base + "models").openConnection() as java.net.HttpURLConnection
+            val ids = Json.parseObject(c.inputStream.readBytes().toString(Charsets.UTF_8))!!["data"].arr().map { it.obj()!!["id"] }
+            check(ids == listOf("rawnaq-local", "rawnaq-hear"), "both models listed: $ids")
+        } finally { proxy.stop(); text.stop(0); hear.stop(0) }
+    }
 
     // MARK: Records
 
