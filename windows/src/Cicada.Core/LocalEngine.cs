@@ -74,6 +74,28 @@ public sealed class LocalEngine : IDisposable
         }
     }
 
+    /// <summary>
+    /// Waits until llama-server has the model in memory and answers. A 4.7 GB model takes half a
+    /// minute to load, and until it does the port answers 503: the app must not send its first
+    /// request into that.
+    /// </summary>
+    public async Task<bool> TextReady(TimeSpan within, CancellationToken cancel = default)
+    {
+        var until = DateTime.UtcNow + within;
+        while (DateTime.UtcNow < until)
+        {
+            try
+            {
+                using var res = await Http.GetAsync($"http://127.0.0.1:{TextPort}/v1/models", cancel);
+                if (res.IsSuccessStatusCode) return true;
+            }
+            catch (OperationCanceledException) { return false; }
+            catch { }
+            try { await Task.Delay(1500, cancel); } catch { return false; }
+        }
+        return false;
+    }
+
     public bool HearRunning { get { lock (gate) return hearer is { HasExited: false }; } }
 
     /// <summary>Starts whisper-server, on demand: only when a chunk actually needs hearing.</summary>

@@ -381,3 +381,4 @@
 "لاحقاً" = "Later";
 "ما قدرناش نجهّز الموديل" = "The model could not be prepared";
 "التنزيل وقف. اللي وصل محفوظ، وهيكمّل من مكانه لما تفتح التطبيق تاني." = "The download stopped. What arrived is kept, and it carries on from there the next time you open the app.";
+"بنحمّل الموديل في الذاكرة…" = "Loading the model into memory…";

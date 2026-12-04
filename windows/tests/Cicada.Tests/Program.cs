@@ -7,6 +7,18 @@ using Cicada;
 
 Environment.SetEnvironmentVariable("CICADA_HOME", Path.Combine(Path.GetTempPath(), "cicada-tests-" + Environment.ProcessId));
 Strings.Load(Path.Combine(AppContext.BaseDirectory, "Resources"), "zh-Hans");
+if (args.Length > 0 && args[0] == "engine")
+{
+    // StartText + TextReady, the exact code the app runs before its first request.
+    using var engine = new LocalEngine();
+    LocalEngine.Current = engine;
+    var started = engine.StartText();
+    var ready = false;
+    if (started) ready = await engine.TextReady(TimeSpan.FromMinutes(5));
+    Console.WriteLine($"started={started} ready={ready}");
+    return ready ? 0 : 1;
+}
+
 if (args.Length > 0 && args[0] == "models")
 {
     // The real files from the real release, run by .github/workflows/models.yml, not by the unit tests.

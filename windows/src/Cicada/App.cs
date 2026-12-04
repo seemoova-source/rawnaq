@@ -159,10 +159,10 @@ sealed class Controller
         LocalEngine.Current = Local;
         if (Settings.AiProvider == "local")
         {
-            // The models ship with the app but arrive on first run: fetch and assemble them here,
-            // with the progress screen, so the engine has something to open.
-            if (!ModelSetup.Ready && !ModelWindow.TryPrepare()) Log.Debug("models: not ready, the engine stays off");
-            if (ModelSetup.Ready) Local.StartText();
+            // The models ship with the app but arrive on first run, and the model takes half a minute
+            // to load after that: fetch it, start the engine and wait for it on one screen, so the
+            // first thing the app says is not a 503 from a port that is up but not loaded.
+            if (!ModelWindow.Prepare()) Log.Debug("models: the engine is not ready, the app opens without it");
         }
         application.Exit += (_, _) => Local.Stop();
         SetUpTray();

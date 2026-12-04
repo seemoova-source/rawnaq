@@ -28,7 +28,7 @@ sealed class ModelWindow : Window
     public bool Ok { get; private set; }
 
     /// <summary>Shows the screen and says whether the engine is ready when it closes.</summary>
-    public static bool TryPrepare()
+    public static bool Prepare()
     {
         var window = new ModelWindow();
         window.ShowDialog();
@@ -74,16 +74,34 @@ sealed class ModelWindow : Window
     {
         working = true;
         var progress = new Progress<ModelSetup.Step>(step => Dispatcher.BeginInvoke(() => Show(step)));
-        var ok = await Task.Run(() => ModelSetup.EnsureAsync(progress, cancel.Token));
+        var ok = ModelSetup.Ready || await Task.Run(() => ModelSetup.EnsureAsync(progress, cancel.Token));
+        if (ok)
+        {
+            // The model loads into memory for half a minute after the port opens, and answers 503
+            // until it is in: wait here, on this screen, instead of letting the first request fail.
+            Dispatcher.Invoke(() =>
+            {
+                headline.Text = L("تجهيز الموديل على هذا الجهاز");
+                what.Text = L("بنحمّل الموديل في الذاكرة…");
+                bar.IsIndeterminate = true;
+            });
+            var engine = LocalEngine.Current;
+            ok = engine is not null && (engine.Running || engine.StartText()) &&
+                 await engine!.TextReady(TimeSpan.FromMinutes(4), cancel.Token);
+        }
         working = false;
         Ok = ok;
-        if (ok) { Log.Debug("models: ready"); Close(); }
+        if (ok) { Log.Debug("models: the engine is ready"); Close(); }
         else
         {
-            headline.Text = L("ما قدرناش نجهّز الموديل");
-            what.Text = L("التنزيل وقف. اللي وصل محفوظ، وهيكمّل من مكانه لما تفتح التطبيق تاني.");
-            size.Text = "";
-            bar.Value = 0;
+            Dispatcher.Invoke(() =>
+            {
+                headline.Text = L("ما قدرناش نجهّز الموديل");
+                what.Text = L("التنزيل وقف. اللي وصل محفوظ، وهيكمّل من مكانه لما تفتح التطبيق تاني.");
+                size.Text = "";
+                bar.IsIndeterminate = false;
+                bar.Value = 0;
+            });
         }
     }
 
