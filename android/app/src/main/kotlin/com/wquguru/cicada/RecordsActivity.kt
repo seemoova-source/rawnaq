@@ -609,7 +609,7 @@ class RecordActivity : Activity() {
     }
 
     private fun releasePlayer() {
-        list.removeCallbacks(tickPlayer)
+        if (::list.isInitialized) list.removeCallbacks(tickPlayer)
         player?.release(); player = null
         playing = null; playingOn = false
         following = true

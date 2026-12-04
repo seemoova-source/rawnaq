@@ -49,7 +49,7 @@
 "更快、更省" = "Faster, cheaper";
 "女" = "Female";
 "男" = "Male";
-"和 Ling 同款" = "Same as Ling";
+"和 Ling 同款" = "Same as the cloud service";
 "中文好" = "Great at Chinese";
 "效果和价格最均衡" = "Best balance of quality and price";
 "更省" = "Cheaper";
@@ -82,8 +82,8 @@
 "本机" = "On-device";
 "你自己的声音" = "Your own voice";
 "录一段，让对方听到你的音色" = "Record a sample so others hear your voice";
-"只有 Ling" = "Ling only";
-"换用 Ling 才有" = "Switch to Ling to use";
+"只有 Ling" = "the cloud service only";
+"换用 Ling 才有" = "Switch to the cloud service to use";
 "语音识别" = "Speech recognition";
 "识别和翻译一步完成" = "Transcribed and translated in one step";
 "更快，不花钱" = "Faster, and free";
@@ -94,7 +94,7 @@
 "纪要和整句翻译" = "Notes and sentence translation";
 "声音模型" = "Voice model";
 "同传念给对方" = "Speaks to the room when interpreting";
-"一小时会议约 ¥0.15–1（目前优惠价）。说话的声音分段发给 Ling 识别和翻译；会议录音和文字记录只存在这台 Mac 上。" = "Roughly ¥0.15–1 for an hour-long meeting at current promotional pricing. Speech is sent to Ling in short segments for transcription and translation; recordings and transcripts stay on this Mac.";
+"一小时会议约 ¥0.15–1（目前优惠价）。说话的声音分段发给 Ling 识别和翻译；会议录音和文字记录只存在这台 Mac 上。" = "Roughly ¥0.15–1 for an hour-long meeting at current promotional pricing. Speech is sent to the cloud service in short segments for transcription and translation; recordings and transcripts stay on this Mac.";
 "一小时会议约 ¥0.15–1（目前优惠价）。发出去的只有文字（用你自己的声音时还有那段录音），语音识别留在本机。" = "About ¥0.15–1 per hour of meeting (current discount pricing). Only text is sent (plus your voice sample if you use your own voice); speech recognition stays on this Mac.";
 "跑在你自己的机器上，不按量计费。" = "Runs on your own machine, with no usage charges. ";
 "费用以这个服务为准。" = "Charges are set by this service. ";
@@ -171,7 +171,7 @@
 "在 %@ 创建 key，复制后粘贴到这里。" = "Create a key on %@, then copy and paste it here.";
 "打开 %@ ↗" = "Open %@ ↗";
 "%@ 现在很忙" = "%@ is busy right now";
-"填入 Ling key 后才能识别语音、出字幕和纪要" = "Subtitles and notes need a Ling key";
+"填入 Ling key 后才能识别语音、出字幕和纪要" = "Subtitles and notes need a cloud key";
 "不填 key 时，字幕和翻译仍可正常使用" = "Subtitles and translation work without a key";
 "取消" = "Cancel";
 "改用 %@" = "Switch to %@";
@@ -284,7 +284,7 @@
 
 /* CloudHearing */
 "key 已失效，到设置 › AI 服务里重填" = "The key stopped working. Enter a new one in Settings › AI Service";
-"请先在设置 › AI 服务里填入 Ling key" = "Enter a Ling key in Settings › AI Service first";
+"请先在设置 › AI 服务里填入 Ling key" = "Enter a cloud key in Settings › AI Service first";
 "字幕和纪要等 %@ 恢复 · 连上后自动继续" = "Subtitles and notes wait for %@ · they resume once it's back";
 
 /* Diagnostics */
@@ -353,7 +353,7 @@
 "%lld 句" = "%lld lines";
 "识别你说的" = "Recognizing you";
 "半句翻译" = "Partial translation";
-"Ling 请求速度" = "Ling request rate";
+"Ling 请求速度" = "the cloud service request rate";
 "排队最久" = "Longest queue";
 "请求太密时，纪要让翻译先走" = "When requests pile up, notes let translation go first";
 "服务返回的数，以服务的账单为准" = "As reported by the service; its bill is final";
@@ -393,7 +393,7 @@
 "同声传译" = "Interpreting";
 "对方说的语言" = "Language they speak";
 "字幕" = "Subtitles";
-"只看原文时不翻译，也不用 Ling 额度" = "Original: no translation, no Ling quota";
+"只看原文时不翻译，也不用 Ling 额度" = "Original: no translation, no the cloud service quota";
 "翻译成" = "Translate to";
 "只按这种语言识别" = "Recognize only this language";
 "说话后自动听出是哪种语言" = "Detects the spoken language automatically as people speak";
@@ -577,14 +577,14 @@
 "去开启" = "Turn On";
 "纪要等 %@ 恢复 · 停在 %@，字幕照常" = "Notes wait for %1$@ · stopped at %2$@, subtitles carry on";
 "纪要等 %@ 恢复 · 字幕照常" = "Notes wait for %@ · subtitles carry on";
-"改用 Ling" = "Use Ling";
+"改用 Ling" = "Use the cloud service";
 "这轮纪要没写好 · 下轮自动补上" = "This round of notes didn't work · the next one catches up";
 "去设置" = "Open Settings";
 "换麦克风" = "Change mic";
 "连不上翻译，新字幕暂时只有原文" = "Can't reach translation; subtitles show the original only";
-"填 Ling key 后不用代理也能翻译，还会整理出纪要。" = "With a Ling key, translation works without a proxy, and you get notes too.";
+"填 Ling key 后不用代理也能翻译，还会整理出纪要。" = "With a cloud key, translation works without a proxy, and you get notes too.";
 "填好 %@ 的 key 后用它翻译，还会整理出纪要。" = "Enter a %@ key to translate with it, and you get notes too.";
-"识别语音和生成纪要需要 Ling key" = "A Ling key is required for transcription and notes";
+"识别语音和生成纪要需要 Ling key" = "A cloud key is required for transcription and notes";
 "生成纪要需要 API key" = "Notes need an API key";
 "填好 %@ 的 key 后，立即开始识别语音、出双语字幕和实时纪要。" = "Add your %@ key to start transcribing speech and generating bilingual subtitles and live notes.";
 "文字记录仍在保存。填好 %@ 的 key 后，会从头整理出整场纪要。" = "Transcript is still being saved. Enter a %@ key to generate notes from the beginning.";
@@ -619,7 +619,7 @@
 "播放示例 · 0:09" = "Play sample · 0:09";
 "正在听…" = "Listening…";
 "听声音" = "Audio";
-"接 Ling" = "Ling";
+"接 Ling" = "the cloud service";
 "看效果" = "Try it";
 "第 %lld 步，共 %lld 步：%@" = "Step %lld of %lld: %@";
 "打开后自动继续" = "Continues once it's on";
@@ -671,46 +671,46 @@
 "每场会都存在会议记录里" = "Every meeting is kept in Meetings";
 "就是它" = "This one";
 "字幕条可任意拖动，拖拽右下角可调整大小。" = "Drag the subtitle bar anywhere; drag its corner to resize.";
-"先在上一步接上 Ling key，示例会议才能识别出实时字幕。" = "Connect your Ling key in the previous step first to see live subtitles for the sample meeting.";
+"先在上一步接上 Ling key，示例会议才能识别出实时字幕。" = "Connect your cloud key in the previous step first to see live subtitles for the sample meeting.";
 "开会时，这些字幕还能整理成纪要" = "In meetings, these subtitles become notes";
-"下一步接上 Ling 就有" = "Connect Ling in the next step";
+"下一步接上 Ling 就有" = "Connect the cloud service in the next step";
 
 /* OnboardingKey */
 "用其他服务" = "Use another service";
 "纪要和翻译都能用，模型已经选好。" = "Notes and translation are ready; models are preselected.";
-"接上 Ling，一个 key 用上全部功能" = "Connect Ling to unlock all features with one key";
+"接上 Ling，一个 key 用上全部功能" = "Connect the cloud service to unlock all features with one key";
 "实时翻译字幕" = "Live translated subtitles";
 "自然的同传声音" = "Natural interpreting voice";
 "用你自己的声音" = "Use your own voice";
 "更准的翻译" = "Sharper translation";
-"Ling 每月赠送 ¥10 额度" = "Ling gives ¥10 of credit every month";
+"Ling 每月赠送 ¥10 额度" = "the cloud service gives ¥10 of credit every month";
 "约够 10–50 小时会议" = "Enough for about 10–50 hours of meetings";
-"‹ 还是用 Ling" = "‹ Use Ling instead";
-"用不了 Ling？" = "Can't use Ling?";
+"‹ 还是用 Ling" = "‹ Use the cloud service instead";
+"用不了 Ling？" = "Can't use the cloud service?";
 "粘贴 %@ 的 key" = "Paste %@ key";
 "少了：" = "Missing:";
-"（只有 Ling 支持）" = "(Ling only)";
+"（只有 Ling 支持）" = "(the cloud service only)";
 "自然的同传声音、你自己的声音" = "Natural interpreting voice, your own voice";
-"在 Ling 开放平台创建 key" = "Create a key on the Ling platform";
+"在 Ling 开放平台创建 key" = "Create a key on the the cloud service platform";
 "国内直接注册，不用代理；登录后点“创建令牌”" = "Sign up directly in China without a proxy; click \"Create Token\" after signing in";
-"打开 Ling 开放平台" = "Open Ling platform";
+"打开 Ling 开放平台" = "Open the cloud service platform";
 "复制 sk- 开头的 key，回来粘贴" = "Copy the key that starts with sk-, then paste it here";
 "这个 key 无效，请检查是否复制完整，或重新创建一个" = "This key doesn't work. Check it was copied in full, or create a new one";
 "剪贴板里没有 sk- 开头的 key，请先去 %@ 复制。" = "No key starting with sk- in clipboard. Copy one from %@ first.";
-"剪贴板里没有 sk- 开头的 key，先在 Ling 开放平台复制。" = "No key starting with sk- on the clipboard. Copy it from the Ling platform first.";
+"剪贴板里没有 sk- 开头的 key，先在 Ling 开放平台复制。" = "No key starting with sk- on the clipboard. Copy it from the the cloud service platform first.";
 "只保存在这台 Mac 上，只发给 %@" = "Stored only on this Mac, sent only to %@";
 "现在可以用了" = "Now available";
 "开会时，纪要会跟着字幕一起更新。" = "In meetings, the notes update along with the subtitles.";
 "人名、术语前后一致" = "Names and terms stay consistent";
 "自然人声" = "Natural voices";
 "同传约 2 秒出声" = "Interpreting speaks in ~2 s";
-"Intel 版 Mac 需要接上 Ling 才能识别语音" = "Intel Macs require a Ling key for speech recognition";
-"可以先进入应用，开会前在设置 › AI 服务里填上 Ling key 即可。" = "You can enter the app now and add your Ling key in Settings › AI Service before a meeting.";
+"Intel 版 Mac 需要接上 Ling 才能识别语音" = "Intel Macs require a cloud key for speech recognition";
+"可以先进入应用，开会前在设置 › AI 服务里填上 Ling key 即可。" = "You can enter the app now and add your cloud key in Settings › AI Service before a meeting.";
 "先不接也行，基础功能照常能用" = "You can skip it; the basics still work";
 "随时可在纪要窗口或设置里接上，开完的会也能补出纪要。" = "Connect any time from the notes window or Settings; past meetings can get notes too.";
 "现在可用" = "Works now";
 "查看以往的会议记录" = "Browse past meeting records";
-"接上 Ling 才有" = "Needs Ling";
+"接上 Ling 才有" = "Needs the cloud service";
 "实时翻译字幕和双语记录" = "Live translated subtitles & bilingual transcripts";
 "实时纪要和会后总结" = "Live notes and a summary after";
 "双语文字记录" = "Bilingual transcript";
@@ -867,8 +867,8 @@
 "文件里说的" = "Spoken in the file";
 "译成“翻译成”里的语言" = "Translated into your Translate to language";
 "转完后生成纪要" = "Write notes when done";
-"导入转写和生成纪要都需要 Ling key" = "Both file transcription and notes require a Ling key";
-"需要 Ling key；没有也能转出文字记录" = "Needs a Ling key; the transcript works without one";
+"导入转写和生成纪要都需要 Ling key" = "Both file transcription and notes require a cloud key";
+"需要 Ling key；没有也能转出文字记录" = "Needs a cloud key; the transcript works without one";
 "会议应用挂断后结束" = "End when the meeting app hangs up";
 "Zoom、腾讯会议、飞书、Teams 等" = "Zoom, Tencent Meeting, Lark, Teams and others";
 "没人说话时" = "When no one speaks";
@@ -943,7 +943,7 @@
 "听" = "Play";
 "合成首音" = "First audio";
 "到达虚拟麦克风" = "Into the virtual mic";
-"没有 Ling key 时用 Google 翻译，需要能访问 Google。" = "Without a Ling key, translation uses Google, which must be reachable.";
+"没有 Ling key 时用 Google 翻译，需要能访问 Google。" = "Without a cloud key, translation uses Google, which must be reachable.";
 "换个声音" = "Choose another voice";
 "播放对方听到的声音" = "Play what they heard";
 "听我的原声" = "Play my original";
@@ -962,11 +962,11 @@
 "意思对" = "Meaning";
 "一致 %lld" = "Matches %lld";
 "走样 %lld" = "Drifted %lld";
-"Ling 比对原话" = "Checked by Ling";
+"Ling 比对原话" = "Checked by the cloud service";
 "请看上面" = "See above";
 "已译回你的语言" = "Translated back into your language";
 "未检查" = "Not checked";
-"需要 Ling key" = "Needs Ling key";
+"需要 Ling key" = "Needs cloud key";
 "%lld%% 词对上" = "%lld%% of words match";
 "松开后" = "After release";
 "对方听到第一个字" = "until they hear the first word";
@@ -986,17 +986,17 @@
 "按住说话键说的，对方听到的是译文" = "Said with the talk key; they heard the translation";
 "没认出是谁：太短，或和已知的声音都不像" = "Not recognised: too short, or unlike the known voices";
 "关掉说话人识别，记录里的名字一起收起" = "Turn off speaker identification; the names in your records are hidden too";
-"Ling 从对话里认出，点一下可以改" = "Ling found this name in the conversation; click to change";
+"Ling 从对话里认出，点一下可以改" = "the cloud service found this name in the conversation; click to change";
 "改名字，或和别人合并" = "Rename, or merge with someone else";
 "不准？关掉" = "Wrong? Turn off";
 "说了 %lld 句" = "%lld lines";
 "是谁" = "Who";
 "键盘暂时在这里，会议软件收不到 · 回车保存 · Esc 交还" = "Typing here, not in your meeting app · Return to save · Esc to give it back";
-"Ling 正在从对话里找名字…" = "Ling is looking for names in the conversation…";
+"Ling 正在从对话里找名字…" = "the cloud service is looking for names in the conversation…";
 "输入名字" = "Type a name";
 "保存" = "Save";
-"Ling 从对话里认出" = "Found by Ling in the conversation";
-"Ling 从对话里认出：%@" = "Found by Ling in the conversation: %@";
+"Ling 从对话里认出" = "Found by the cloud service in the conversation";
+"Ling 从对话里认出：%@" = "Found by the cloud service in the conversation: %@";
 "不是 TA" = "Not them";
 "其实是同一个人" = "Actually the same person";
 "更多" = "More";
@@ -1144,7 +1144,7 @@
 "正在整理纪要…" = "Writing notes…";
 "纪要会在会议进行中自动生成" = "Notes are written during the meeting";
 "用 %@ 整理出总结、议题、结论和人名，约半分钟。" = "Uses %@ to organize summary, topics, conclusions, and names in ~30s.";
-"前往 设置 › AI 服务 填入 Ling 的 API key 后即可生成。" = "Add a Ling API key in Settings › AI Service to generate them.";
+"前往 设置 › AI 服务 填入 Ling 的 API key 后即可生成。" = "Add a the cloud service API key in Settings › AI Service to generate them.";
 "正在生成…" = "Generating…";
 "生成纪要" = "Generate Notes";
 "去填 key" = "Add Key";
@@ -1192,7 +1192,7 @@
 "试听" = "Preview";
 "系统声音" = "System voice";
 "你的音色" = "Your voice";
-"填入 Ling key：声音更自然，还能用你自己的声音" = "Add a Ling key for more natural voices, including your own";
+"填入 Ling key：声音更自然，还能用你自己的声音" = "Add a cloud key for more natural voices, including your own";
 "填好 AI 服务的 key，声音更自然" = "Add an AI Service key for a more natural voice";
 "去填写" = "Add key";
 "每种语言各记一个声音" = "Each language remembers its voice";
@@ -1200,13 +1200,13 @@
 "（当前）" = " (now)";
 "%@ 用不了时，自动换本机声音" = "Falls back to on-device voice if %@ is unavailable";
 "这个服务不出声音，用本机声音" = "This service has no voice; using on-device voice";
-"Ling 不可用时自动换成本机声音" = "Falls back to the Mac's voice when Ling is unavailable";
-"填入 Ling key 后可用 Ming 声音和你自己的声音" = "With a Ling key you can use Ming voices and your own voice";
+"Ling 不可用时自动换成本机声音" = "Falls back to the Mac's voice when the cloud service is unavailable";
+"填入 Ling key 后可用 Ming 声音和你自己的声音" = "With a cloud key you can use Ming voices and your own voice";
 "慢约 1 秒" = "~1 s slower";
 "最快" = "Fastest";
-"去换成 Ling" = "Switch to Ling";
+"去换成 Ling" = "Switch to the cloud service";
 "我自己的声音" = "My own voice";
-"只有 Ling 能用你自己的声音" = "Only Ling supports your own voice";
+"只有 Ling 能用你自己的声音" = "Only the cloud service supports your own voice";
 "用我自己的声音" = "Use my own voice";
 "录制" = "Record";
 "录 15 秒原声，对方听到你的音色，晚约 3 秒" = "Record 15 s so they hear your own voice, about 3 s later";
@@ -1223,7 +1223,7 @@
 "再录一次" = "Record Again";
 "正在听写…" = "Transcribing…";
 "%lld–%lld 秒" = "%lld–%lld s";
-"需先在“AI 服务”中填入 Ling key，才能使用你自己的声音。" = "Add a Ling key under “AI Service” to use your own voice.";
+"需先在“AI 服务”中填入 Ling key，才能使用你自己的声音。" = "Add a cloud key under “AI Service” to use your own voice.";
 "听起来不像或有杂音？换个安静的地方重录一次。录音仅保存在本机，可随时删除。" = "Doesn't sound like you, or noisy? Record again somewhere quiet. The recording stays on this Mac and can be deleted anytime.";
 "录好了，先听听像不像" = "Recorded. Listen to check it sounds like you";
 "%lld 秒 · 识别出的文字会与录音一起用于学习你的音色" = "%lld s · the recognized text is used with the recording to learn your voice";
@@ -1283,9 +1283,9 @@
 "下一版就能用" = "Coming in the next version";
 
 /* SettingsView */
-"在 Ling 开放平台点“创建令牌”，复制以 sk- 开头的那串。" = "On the Ling platform, click “Create token” and copy the string that starts with sk-.";
-"打开 Ling 开放平台 ↗" = "Open the Ling platform ↗";
-"Ling 提示此令牌无效，请检查是否复制完整，或重新创建一个" = "Ling says this token is invalid. Check that you copied all of it, or create a new one";
+"在 Ling 开放平台点“创建令牌”，复制以 sk- 开头的那串。" = "On the the cloud service platform, click “Create token” and copy the string that starts with sk-.";
+"打开 Ling 开放平台 ↗" = "Open the the cloud service platform ↗";
+"Ling 提示此令牌无效，请检查是否复制完整，或重新创建一个" = "the cloud service says this token is invalid. Check that you copied all of it, or create a new one";
 
 /* NotesViews: 改正听错的词 */
 "听成" = "Heard as";
@@ -1567,8 +1567,8 @@
 "听到了，继续" = "Heard It, Continue";
 "key 只存在这台手机上，不进备份" = "The key stays on this phone and out of backups";
 "纪要、改错和同声传译要用；不填也能看字幕" = "Needed for notes, fixes and interpreting; subtitles work without it";
-"填入 Ling key" = "Add a Ling Key";
-"没有 key？去 Ling 拿一个" = "No key? Get one from Ling";
+"填入 Ling key" = "Add a cloud key";
+"没有 key？去 Ling 拿一个" = "No key? Get one from the cloud service";
 "开始用知了" = "Start Using Rawnaq";
 "以后再填" = "Later";
 "正在导入" = "Importing";
@@ -1623,7 +1623,7 @@
 
 /* iOS: translation can't be reached */
 "连不上翻译，%lld 句等连上后再翻" = "Can't reach translation · %lld lines wait for the connection";
-"连不上翻译，填 Ling key 后不用代理也能用" = "Can't reach translation. With a Ling key it works without a proxy";
+"连不上翻译，填 Ling key 后不用代理也能用" = "Can't reach translation. With a cloud key it works without a proxy";
 "网络连不上，连上后再说一次" = "No connection. Say it again once you're online";
 
 /* iOS: face to face row, notes first, share link, voices, settings */
@@ -1635,7 +1635,7 @@
 "只存在这台手机上，会议记录里能回放原声" = "Kept on this phone only. Play it back in the record.";
 "我的语言" = "Mine";
 "分享链接" = "Share link";
-"Ling 不可用时自动换成手机的声音" = "Falls back to the phone's voice when Ling is unavailable";
+"Ling 不可用时自动换成手机的声音" = "Falls back to the phone's voice when the cloud service is unavailable";
 "听起来不像或有杂音？换个安静的地方重录一次。录音只存在这台手机上，可随时删除。" = "Doesn't sound like you, or noisy? Record again somewhere quiet. The recording stays on this phone and can be deleted anytime.";
 
 /* iOS: AI services, save to folder, notes copy and edit, remembered people, hands-free */
@@ -1686,3 +1686,5 @@
 "连不上 github.com/seemoova-source/rawnaq，请检查网络。" = "Can't reach github.com/seemoova-source/rawnaq. Check your connection.";
 "这个版本不自动下载；请先自己装好虚拟声卡" = "This build doesn't download it: install a virtual audio cable yourself first";
 
+
+"其他（兼容 OpenAI）" = "Phone model or other (OpenAI-compatible)";

@@ -13,10 +13,10 @@ ui() { timeout 40 adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1 </dev
 num() { send state | tr ',' '\n' | grep -m1 "\"$1\":" | sed 's/[^0-9.]//g'; }
 val() { send state | tr ',' '\n' | grep -m1 "\"$1\":" | sed 's/.*"'$1'"://;s/[{}"]//g'; }
 has() { ui | grep -q "$1"; }   # screen shows this text
-screen() { # name, cmd..., expect-text-substring (last arg after --)
-  local name="$1"; shift; local expect="${*##*--}"; local cmd="${*%%--*}"
-  send show $cmd >/dev/null; sleep 4; shot "$name"
-  if [ -z "$expect" ] || has "$expect"; then res ok "screen: $name"; else res fail "screen: $name" "no '$expect' on screen"; fi
+screen() { # name, show-target ; returns to home after
+  send show "$2" >/dev/null; sleep 4; shot "$1"
+  alive && res ok "screen: $1" || res fail "screen: $1" "app crashed"
+  adb shell am start -n "$pkg/com.wquguru.cicada.MainActivity" >/dev/null; sleep 2
 }
 alive() { adb shell pidof "$pkg" >/dev/null 2>&1; }
 push() { adb push "$qa/$1" /data/local/tmp/$1 >/dev/null; adb shell run-as "$pkg" cp /data/local/tmp/$1 files/$1; }
@@ -34,15 +34,14 @@ lg | grep -q "local: ready" && res ok "on-phone models download, verify, load (n
 send onboarded on >/dev/null
 # ---- every screen, in English UI first
 send ui en >/dev/null
-screen 01-home-en onboarding --
 adb shell am start -n "$pkg/com.wquguru.cicada.MainActivity" >/dev/null; sleep 4; shot 01b-home-en; alive && res ok "home opens" || res fail "home opens" crash
-screen 02-settings-en settings --
-screen 03-words words --
-screen 04-ai ai --
-screen 05-voices voices --
-screen 06-records records --
-screen 07-onboarding-en onboarding --
-send ai-check >/dev/null; sleep 25; shot 08-ai-check
+screen 02-settings-en settings
+screen 03-words words
+screen 04-ai ai
+screen 05-voices voices
+screen 06-records records
+screen 07-onboarding-en onboarding
+send ai-check >/dev/null; for i in $(seq 1 60); do [ "$(val key)" = Ok ] && break; sleep 5; done; shot 08-ai-check
 echo "ai state: $(val key) / $(val ai | cut -c1-200)"
 [ "$(val key)" = Ok ] && res ok "AI service check passes with local model, no key" || res fail "AI service check" "$(val key)"
 # ---- listening: English recording, translate to Arabic
@@ -67,13 +66,13 @@ echo "ar lines=$(num lines) translated=$(num translated) spoken=$(val spoken)"
 send stop >/dev/null; sleep 5
 # ---- records
 send show records >/dev/null; sleep 3; shot 16-records-list
-send show record >/dev/null; sleep 4; shot 17-record-detail
+send show record >/dev/null; sleep 5; shot 17-record-detail; adb shell am start -n "$pkg/com.wquguru.cicada.MainActivity" >/dev/null; sleep 2
 [ "$(num sessions)" -ge 1 ] 2>/dev/null && res ok "sessions are saved as records" || res fail "records saved" "sessions=$(num sessions)"
 send search hello >/dev/null; sleep 3; shot 18-search
 # ---- settings that change behaviour
 for l in ar en zh-CN; do send ui $l >/dev/null; sleep 2; send show settings >/dev/null; sleep 3; shot "19-settings-ui-$l"; alive && res ok "settings in UI language $l" || res fail "UI language $l" crash; done
 send ui ar >/dev/null; adb shell am start -n "$pkg/com.wquguru.cicada.MainActivity" >/dev/null; sleep 4; shot 20-home-ar
-send show records >/dev/null; sleep 3; shot 21-records-ar; send show words >/dev/null; sleep 3; shot 22-words-ar; send show voices >/dev/null; sleep 3; shot 23-voices-ar; send show ai >/dev/null; sleep 3; shot 24-ai-ar; send show onboarding >/dev/null; sleep 3; shot 25-onboarding-ar
+send show records >/dev/null; sleep 3; shot 21-records-ar; send show words >/dev/null; sleep 3; shot 22-words-ar; send show voices >/dev/null; sleep 3; shot 23-voices-ar; send show ai >/dev/null; sleep 3; shot 24-ai-ar; send show onboarding >/dev/null; sleep 3; shot 25-onboarding-ar; adb shell am start -n "$pkg/com.wquguru.cicada.MainActivity" >/dev/null; sleep 2
 alive && res ok "every screen opens in Arabic" || res fail "Arabic screens" crash
 send ui en >/dev/null
 send vocab add "Rawnaq|Seemoova" >/dev/null; r=$(send vocab); echo "vocab: $r" | cut -c1-200
