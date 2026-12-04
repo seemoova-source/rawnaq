@@ -19,6 +19,15 @@ if errorlevel 1 (
   exit /b 1
 )
 
+python -c "import sys; sys.exit(0 if (3,10) <= sys.version_info[:2] <= (3,13) else 1)" >nul 2>nul
+if errorlevel 1 (
+  echo [ERROR] This launcher needs Python 3.10-3.13. Your Python is newer, and the speech package has no ready-made files for it.
+  echo [ERROR] Use RawnaqBridge.exe instead: it needs no Python at all.
+  echo [خطأ] هذا الملف يحتاج بايثون 3.10 إلى 3.13. استخدم RawnaqBridge.exe فهو لا يحتاج بايثون إطلاقاً.
+  pause
+  exit /b 1
+)
+
 python -c "import faster_whisper" >nul 2>nul
 if errorlevel 1 (
   echo أول مرة: جارٍ تثبيت faster-whisper ... قد يأخذ دقائق.
