@@ -120,7 +120,7 @@ class LocalProxy(
         fun field(n: String, v: String) { b.write("--$boundary\r\nContent-Disposition: form-data; name=\"$n\"\r\n\r\n$v\r\n".toByteArray()) }
         b.write("--$boundary\r\nContent-Disposition: form-data; name=\"file\"; filename=\"audio.wav\"\r\nContent-Type: audio/wav\r\n\r\n".toByteArray())
         b.write(wav); b.write("\r\n".toByteArray())
-        field("response_format", "json"); field("temperature", "0")
+        field("response_format", "json"); field("temperature", "0"); field("language", "auto")
         b.write("--$boundary--\r\n".toByteArray())
         val c = URL(hearBase + "inference").openConnection() as HttpURLConnection
         try {

@@ -32,7 +32,7 @@ adb push android/app/src/main/assets/sample.wav /data/local/tmp/sample.wav >/dev
 adb shell run-as "$pkg" cp /data/local/tmp/sample.wav files/sample.wav
 send start playback >/dev/null; sleep 1; send stop >/dev/null
 send feed sample.wav >/dev/null
-sleep 90
+sleep 240
 send state | tr ',' '\n' | grep -i '"lines"\|"translated"\|"notes"\|"problem"\|"sessions"'
 echo "--- engines in memory"
 adb shell dumpsys meminfo "$pkg" | head -25

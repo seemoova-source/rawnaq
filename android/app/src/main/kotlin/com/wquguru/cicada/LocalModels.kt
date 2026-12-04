@@ -175,7 +175,7 @@ object LocalModels {
     @Synchronized fun startHear(c: Context) {
         if (whisper?.isAlive == true || answering(HEAR_PORT)) return
         whisper = launch(c, engine(c, "libwhisper_server.so").path, "-m", file(c, HEAR).path, "--host", "127.0.0.1",
-            "--port", "$HEAR_PORT", "-t", threads(), log = "whisper.log")
+            "--port", "$HEAR_PORT", "-t", threads(), "-l", "auto", log = "whisper.log")
         Log.d("local: whisper-server started")
         val until = System.currentTimeMillis() + 60_000
         while (System.currentTimeMillis() < until && !answering(HEAR_PORT)) Thread.sleep(400)
