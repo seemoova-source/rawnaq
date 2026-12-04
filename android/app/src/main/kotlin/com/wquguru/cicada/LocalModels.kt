@@ -86,7 +86,7 @@ object LocalModels {
     fun retry(c: Context) { if (phase == Phase.Failed) { phase = Phase.Idle; prepare(c) } }
 
     private fun run(c: Context) {
-        if (!engine(c, "libllama_server.so").isFile) throw IllegalStateException("engine missing for this phone")
+        if (!engine(c, "libllama_server.so").isFile) throw IllegalStateException("المحرك غير موجود في هذا الإصدار لجهازك (${android.os.Build.SUPPORTED_ABIS.firstOrNull() ?: "؟"}). نزّل أحدث إصدار من صفحة الإصدارات على GitHub.")
         doneBytes = PIECES.sumOf { file(c, it).let { f -> if (f.isFile && f.length() == it.size) it.size else 0L } }
         for (p in PIECES) {
             val f = file(c, p)

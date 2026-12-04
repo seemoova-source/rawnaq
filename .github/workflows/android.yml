@@ -49,6 +49,9 @@ jobs:
       # 说话人识别's voiceprint library: the NDK app/build.gradle.kts pins (sdkmanager checks it).
       - name: NDK
         run: $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "ndk;29.0.14206865" > /dev/null
+      # The phone's engines go inside the APK (the release build too), or the app says "engine missing".
+      - name: Engines
+        run: scripts/fetch-engines.sh arm64-v8a
       - name: Build
         run: gradle --console=plain -q :app:assembleDebug
       - uses: actions/upload-artifact@v4
