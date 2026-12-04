@@ -2056,8 +2056,8 @@ static class Tests
         var ling = new AppSettings { AiProvider = "ling" }.AIConfig();
         Equal(("Ming-3.0-audio-flash", "Ling-3.1-flash"), (ling.HearModel, ling.TextModel), "Ling");
         Equal("Ling-3.0-flash", new AppSettings { AiProvider = "ling", Model = "Ling-3.0-flash" }.AIConfig().TextModel, "Ling keeps its own key");
-        var fresh = new AppSettings();
-        Equal("openrouter", fresh.AiProvider, "a fresh install starts on OpenRouter");
+        Equal("local", new AppSettings().AiProvider, "a fresh install starts on the engine on this PC, no key");
+        var fresh = new AppSettings { AiProvider = "openrouter" };
         var free = fresh.AIConfig();
         Check(free.TextModel.EndsWith(":free"), $"the default text model is free ({free.TextModel})");
         Check(free.HearModel.EndsWith(":free"), $"the default listening model is free ({free.HearModel})");

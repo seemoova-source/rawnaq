@@ -106,6 +106,8 @@ sealed class Controller
         this.application = application;
         var ui = Settings.UiLanguage == "system" ? "ar" : Settings.UiLanguage;
         Strings.Load(Bundled.Strings, ui);
+        // Rawnaq listens to the microphone first: a person speaks, the app answers. Computer sound is one tap away.
+        Settings.ListenSourceValue = ListenSource.Room;
         Key = new AIKey(new DpapiProtector(), service: () => Settings.AiProvider);
         Ling = new LingClient(Key, config: Settings.AIConfig) { ProxyHint = () => ProxyProbe.Hint(WinProxy.SystemOn) };
         Ling.Changed += Changed;

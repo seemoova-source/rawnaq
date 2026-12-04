@@ -20,7 +20,7 @@ public sealed class AppSettings
     [JsonPropertyName("aiCustomNotesOwn")] public bool AiCustomNotesOwn { get; set; }
     [JsonPropertyName("aiCustomNotesBase")] public string AiCustomNotesBase { get; set; } = "";
     [JsonIgnore] public bool GoogleOff => AiProvider == "custom" && AiCustomOnly;
-    [JsonIgnore] public string ListenSourceValue { get; set; } = ListenSource.Room;
+    [JsonIgnore] public string ListenSourceValue { get; set; } = ListenSource.System;
     [JsonIgnore] public string Listens => ListenSource.Parse(ListenSourceValue);
     [JsonIgnore] public bool ListensToRoom => Listens == ListenSource.Room;
     [JsonIgnore] public bool HearsBoth => Listens == ListenSource.Both;
@@ -51,7 +51,7 @@ public sealed class AppSettings
     [JsonPropertyName("updateNotified")] public string? UpdateNotified { get; set; }
     [JsonPropertyName("cableSpeakerNotified")] public bool CableSpeakerNotified { get; set; }
 
-    [JsonIgnore] public string TargetCode => Target == "system" ? "ar" : Target;
+    [JsonIgnore] public string TargetCode => Target == "system" ? Languages.FromSystem(CultureInfo.CurrentUICulture.Name) : Target;
     public AIConfig AIConfig() => Cicada.AIConfig.From(this);
     [JsonIgnore] public string NotesCode => NotesLanguage == "system" ? TargetCode : NotesLanguage;
 
@@ -72,7 +72,7 @@ public sealed class AppSettings
         }
         catch (Exception e) { Log.Debug($"settings: unreadable, defaults used ({e.GetType().Name})"); }
         // A first run on a machine that already has the models bundled opens on the engine on this PC.
-        return new AppSettings { AiProvider = "local" };
+        return new AppSettings { AiProvider = "local", Target = "ar" };
     }
 
     /// <summary>True when a key for any service was ever saved, so a hosted choice stays the user's.</summary>
