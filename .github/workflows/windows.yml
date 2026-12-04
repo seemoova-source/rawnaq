@@ -32,6 +32,7 @@ jobs:
         run: |
           for rid in win-x64 win-arm64; do
             dotnet publish windows/src/Cicada -c Release -r $rid -o windows/build/Rawnaq-$rid
+            find windows/build/Rawnaq-$rid -name '*.pdb' -delete
           done
       - uses: actions/upload-artifact@v4
         with:
