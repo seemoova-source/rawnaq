@@ -148,7 +148,7 @@ class ExporterTests(unittest.TestCase):
         self.assertEqual([name], self.files())
         with open(os.path.join(self.folder, name), encoding="utf-8") as f:
             text = f.read()
-        self.assertTrue(text.startswith('---\ncicada: 1\nid: "20261106-140000"\n'))
+        self.assertTrue(text.startswith('---\nrawnaq: 1\nid: "20261106-140000"\n'))
         self.assertIn("\n---\n# 产品路线评审\n", text)
         self.assertEqual([], self.ex.index.pending)
         self.assertEqual(name, self.ex.index.lastFile)

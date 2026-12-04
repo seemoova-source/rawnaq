@@ -111,7 +111,7 @@ def frontmatter(s, tz=None) -> str:
     minutes = max(0, int((ended - s.startedAt).total_seconds() // 60))
     return "".join([
         "---\n",
-        "cicada: 1\n",
+        "rawnaq: 1\n",
         "id: %s\n" % quote(s.id),
         "title: %s\n" % quote(name(s)),
         "started: %s\n" % quote(_stamp(s.startedAt, tz)),
@@ -120,7 +120,7 @@ def frontmatter(s, tz=None) -> str:
         "languages: [%s]\n" % ", ".join(quote(x) for x in languages),
         "source: %s\n" % quote("meeting" if s.sourceFile is None else "file"),
         "notes: %s\n" % quote(notes),
-        'tags: ["cicada"]\n',
+        'tags: ["rawnaq"]\n',
         "---\n",
     ])
 

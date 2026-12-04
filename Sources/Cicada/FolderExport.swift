@@ -83,7 +83,7 @@ enum FolderExportFormat {
         let notes = s.notes.map { $0.isEmpty ? "none" : $0.final ? "final" : "draft" } ?? "none"
         return """
         ---
-        cicada: 1
+        rawnaq: 1
         id: \(quote(s.id))
         title: \(quote(name(s)))
         started: \(quote(format(s.startedAt, "yyyy-MM-dd'T'HH:mm:ssxxx", timeZone)))
@@ -92,7 +92,7 @@ enum FolderExportFormat {
         languages: [\(languages.map(quote).joined(separator: ", "))]
         source: \(quote(s.sourceFile == nil ? "meeting" : "file"))
         notes: \(quote(notes))
-        tags: ["cicada"]
+        tags: ["rawnaq"]
         ---
 
         """

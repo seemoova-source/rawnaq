@@ -78,7 +78,7 @@ object FolderExportFormat {
         val notes = s.notes?.let { if (it.isEmpty) "none" else if (it.final) "final" else "draft" } ?: "none"
         val minutes = maxOf(0L, (ended.toEpochMilli() - s.startedAt.toEpochMilli()) / 60_000)
         return "---\n" +
-            "cicada: 1\n" +
+            "rawnaq: 1\n" +
             "id: ${quote(s.id)}\n" +
             "title: ${quote(name(s))}\n" +
             "started: ${quote(format(s.startedAt, "yyyy-MM-dd'T'HH:mm:ssxxx", zone))}\n" +
@@ -87,7 +87,7 @@ object FolderExportFormat {
             "languages: [${languages.joinToString(", ") { quote(it) }}]\n" +
             "source: ${quote(if (s.sourceFile == null) "meeting" else "file")}\n" +
             "notes: ${quote(notes)}\n" +
-            "tags: [\"cicada\"]\n" +
+            "tags: [\"rawnaq\"]\n" +
             "---\n"
     }
 
