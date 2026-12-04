@@ -310,7 +310,7 @@ public sealed class LingClient
             r.Fail(AICheck.StepId.Text, AICheck.Reason.NoModel);
         if (listedHearing is { } hearing && !c.HearElsewhere && c.HearModel.Length > 0 && r[AICheck.StepId.Hear].Kind != AICheck.Kind.Fail && !hearing.Contains(c.HearModel))
             r.Fail(AICheck.StepId.Hear, AICheck.Reason.Deaf);
-        if (c.Provider.Id == "openrouter") r.Balance = AICheck.BalanceFrom(await GetText("key", k), await GetText("credits", k));
+        // No balance call: a $0 account with free models must check green.
     }
 
     async Task Finish(AICheck r, AIConfig c, int gen)

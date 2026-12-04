@@ -23,8 +23,8 @@ public sealed record AIProvider(string Id, string Name, string? Base, string? Si
         [new("gpt-4o-mini-tts", "效果和价格最均衡")], [new("alloy", "女"), new("onyx", "男")]);
 
     public static readonly AIProvider OpenRouter = new("openrouter", "OpenRouter", "https://openrouter.ai/api/v1/", "https://openrouter.ai/settings/keys",
-        [new("inclusionai/ling-3.1-flash", "和 Ling 同款"), new("qwen/qwen3.8-flash", "中文好")],
-        [new("qwen/qwen3.8-omni-flash", "没人说话时不乱写"), new("google/gemini-3.1-flash-lite", "最快，偶尔把杂音写成字")],
+        [new("nvidia/nemotron-3.5-lightning:free"), new("inclusionai/ling-3.1-flash", "和 Ling 同款"), new("qwen/qwen3.8-flash", "中文好")],
+        [new("nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"), new("qwen/qwen3.8-omni-flash", "没人说话时不乱写"), new("google/gemini-3.1-flash-lite", "最快，偶尔把杂音写成字")],
         [new("google/gemini-3.8-flash-tts", "效果和价格最均衡"), new("google/gemini-3.8-flash-lite-tts", "更省")], Gemini);
 
     public static readonly AIProvider ZenMux = new("zenmux", "ZenMux", "https://zenmux.ai/api/v1/", "https://zenmux.ai/settings/keys",
@@ -172,6 +172,8 @@ public sealed record AIConfig(AIProvider Provider, string? Base, string TextMode
                 NotesBadAddress: notesAddress.Length > 0 && notesBase is null);
         }
         static string Or(string v, AIModel[] rec) => v.Length > 0 ? v : rec[0].Id;
-        return new(p, p.Base, Or(Pick(s.AiModels), p.TextModels), Or(Pick(s.AiHearModels), p.HearModels), Or(Pick(s.AiVoiceModels), p.VoiceModels), p.Base, HearBase: p.Base);
+        var voicePick = Pick(s.AiVoiceModels);
+        var voice = voicePick.Length > 0 ? voicePick : p.HasVoices ? VoiceCatalog.SystemId : "";
+        return new(p, p.Base, Or(Pick(s.AiModels), p.TextModels), Or(Pick(s.AiHearModels), p.HearModels), voice, voice.Length > 0 ? p.Base : null, HearBase: p.Base);
     }
 }

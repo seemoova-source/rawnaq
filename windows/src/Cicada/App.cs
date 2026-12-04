@@ -175,20 +175,11 @@ sealed class Controller
         watch.Tick += (_, _) => _ = WatchEnd();
         watch.Start();
         if (AutoStart.Enabled) AutoStart.Refresh();
-        if (!Background || !Settings.Onboarded) ShowRecords();
-        if (!Settings.Onboarded)
-        {
-            var later = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
-            later.Tick += (_, _) => { later.Stop(); ShowOnboarding(); };
-            later.Start();
-        }
-        else
-        {
-            if (Ling.HasKey) _ = Ling.Check();
-            NotifyCableSpeaker();
-            if (Arrived == "--updated") Toast(LF("知了已更新到 %@", Version), L("会议记录、设置和 Ling key 都在。"));
-            else if (Arrived is not null) FromInstaller();
-        }
+        if (!Background) ShowRecords();
+        if (Ling.HasKey) _ = Ling.Check();
+        NotifyCableSpeaker();
+        if (Arrived == "--updated") Toast(LF("知了已更新到 %@", Version), L("会议记录、设置和 Ling key 都在。"));
+        else if (Arrived is not null) FromInstaller();
     }
 
     public void NotifyCableSpeaker()

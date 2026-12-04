@@ -1952,12 +1952,32 @@ static class Tests
         Equal("qwen/qwen3.8-omni-flash", c.HearModel, "hear");
         Equal("inclusionai/ling-3.0-flash", c.TextModel, "text");
         Equal("google/gemini-3.8-flash-tts", c.VoiceModel, "voice");
-        var ling = new AppSettings().AIConfig();
+        var ling = new AppSettings { AiProvider = "ling" }.AIConfig();
         Equal(("Ming-3.0-audio-flash", "Ling-3.1-flash"), (ling.HearModel, ling.TextModel), "Ling");
-        Equal("Ling-3.0-flash", new AppSettings { Model = "Ling-3.0-flash" }.AIConfig().TextModel, "Ling keeps its own key");
+        Equal("Ling-3.0-flash", new AppSettings { AiProvider = "ling", Model = "Ling-3.0-flash" }.AIConfig().TextModel, "Ling keeps its own key");
+        var fresh = new AppSettings();
+        Equal("openrouter", fresh.AiProvider, "a fresh install starts on OpenRouter");
+        var free = fresh.AIConfig();
+        Check(free.TextModel.EndsWith(":free"), $"the default text model is free ({free.TextModel})");
+        Check(free.HearModel.EndsWith(":free"), $"the default listening model is free ({free.HearModel})");
+        Equal(VoiceCatalog.SystemId, free.VoiceModel, "the voice starts on the Windows voice, not a paid one");
         Equal("openai", AIProvider.Named("openai").Id, "OpenAI is offered");
         Equal(0.6, AIProvider.Ling.Spacing, "Ling's gate");
         Equal(0.1, AIProvider.ZenMux.Spacing, "the aggregators'");
+    }
+
+    public static void AZeroBalanceIsNotAGate()
+    {
+        Check(!AICheck.Blocks(AICheck.Reason.NoCredit), "no credit never blocks a step");
+        var r = new AICheck();
+        r.Fail(AICheck.StepId.Text, AICheck.Reason.NoCredit, 402);
+        Check(!r.NeedsUser, "a $0 balance is not something the user must fix");
+        Equal((AICheck.StepId.Text, AICheck.Reason.NoCredit), (r.Failure!.Value.Step, r.Failure.Value.Why), "attributed to the step that failed, not the key");
+        Equal((AICheck.StepId.Key, AICheck.Reason.NoCredit), AICheck.Classify(LingException.Kind.Http, 402, AICheck.StepId.Key)!.Value, "a 402 on the key step stays on the key step");
+        Equal(AICheck.StepId.Text, AICheck.Classify(LingException.Kind.Http, 402, AICheck.StepId.Text)!.Value.Step, "a 402 on a probe does not turn the key red");
+        var zero = new AICheck { Balance = 0 };
+        Check(!zero.IsLowBalance, "a $0 balance is not low");
+        Equal(null, zero.BalanceLine("OpenRouter"), "no balance banner at $0");
     }
 
     public static void ChosenModelsAndACustomService()

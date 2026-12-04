@@ -491,7 +491,8 @@ sealed partial class SettingsWindow : Window
         }
         yield return Card(null, L("听的模型"), L("听对方和“我说”都用它"), ModelMenu("hear", c.HearModel, p.HearModels, app.Ling.HearCatalog));
         yield return Card(null, L("文字模型"), L("纪要和整句翻译"), ModelMenu("text", c.TextModel, p.TextModels, app.Ling.TextCatalog));
-        if (p.HasVoices) yield return Card(null, L("声音模型"), L("同传念给对方"), ModelMenu("voice", c.VoiceModel ?? "", p.VoiceModels, []));
+        if (p.HasVoices) yield return Card(null, L("声音模型"), L("同传念给对方"),
+            ModelMenu("voice", c.VoiceModel ?? VoiceCatalog.SystemId, [new AIModel(VoiceCatalog.SystemId), .. p.VoiceModels], []));
     }
 
     FrameworkElement ModelMenu(string kind, string current, AIModel[] recommended, IReadOnlyList<string> listed)
@@ -505,12 +506,13 @@ sealed partial class SettingsWindow : Window
             Dispatcher.BeginInvoke(() => box.Focus());
             return Ui.Row(8, field, Ui.Button(L("保存"), Done, Ui.Kind.Primary, height: 34), Ui.Button(L("取消"), () => { typing = null; Render(); }, height: 34));
         }
-        var options = recommended.Select(m => (m.Id, m.Note.Length > 0 ? $"{m.Id} · {L(m.Note)}" : m.Id)).ToList();
+        static string Shown(string id) => id == VoiceCatalog.SystemId ? L("Windows 自带") : id;
+        var options = recommended.Select(m => (m.Id, m.Note.Length > 0 ? $"{Shown(m.Id)} · {L(m.Note)}" : Shown(m.Id))).ToList();
         foreach (var id in listed.Append(current))
-            if (id.Length > 0 && !options.Any(o => o.Item1 == id)) options.Add((id, id));
+            if (id.Length > 0 && !options.Any(o => o.Item1 == id)) options.Add((id, Shown(id)));
         options.Add(("", L("手动填写…")));
         var menu = Ui.Choice(options, current, v => { if (v.Length == 0) { typing = kind; Render(); } else if (v != current) app.SetAIModel(kind, v); }, 280);
-        if (menu.Content is DockPanel d && d.Children.OfType<TextBlock>().FirstOrDefault() is { } label) { label.Text = current; label.TextTrimming = TextTrimming.CharacterEllipsis; }
+        if (menu.Content is DockPanel d && d.Children.OfType<TextBlock>().FirstOrDefault() is { } label) { label.Text = Shown(current); label.TextTrimming = TextTrimming.CharacterEllipsis; }
         return menu;
     }
 

@@ -283,12 +283,20 @@ sealed class MainWindow : Window
         mark.Effect = new System.Windows.Media.Effects.DropShadowEffect { Color = Color.FromRgb(0xE8, 0x55, 0x2B), Opacity = 0.25, BlurRadius = 26, ShadowDepth = 8, Direction = 270 };
         s.Children.Add(mark);
         var left = app.SetupLeft;
-        var title = Ui.Text(left > 0 ? LF("还差 %@ 步就能用", left) : L("还没有会议"), 26, Palette.Ink, FontWeights.Bold, wrap: false);
+        var hasKey = app.Ling.HasKey;
+        var title = Ui.Text(!hasKey ? L("还没填 API key") : L("还没有会议"), 26, Palette.Ink, FontWeights.Bold, wrap: false);
         title.HorizontalAlignment = HorizontalAlignment.Center; title.Margin = new Thickness(0, 26, 0, 8);
         s.Children.Add(title);
-        var line = Ui.Text(left > 0 ? L("知了把电脑里放出来的会议声音变成字幕和纪要。") : L("打开会议或视频，开始听后，每一场都会存在这里。"), 15, Palette.Secondary);
+        var line = Ui.Text(!hasKey ? L("在 设置 › AI 服务 里换一个") : L("打开会议或视频，开始听后，每一场都会存在这里。"), 15, Palette.Secondary);
         line.TextAlignment = TextAlignment.Center;
         s.Children.Add(line);
+        if (!hasKey)
+        {
+            var open = Ui.Button(L("打开设置"), app.ShowAISettings, Ui.Kind.Primary, height: 36);
+            open.HorizontalAlignment = HorizontalAlignment.Center; open.Margin = new Thickness(0, 22, 0, 0);
+            s.Children.Add(open);
+            return s;
+        }
         if (left > 0) { s.Children.Add(Checklist()); return s; }
 
         var label = Ui.Row(10, Ui.Dot(Palette.Live, 9), Ui.Text(L("开始听"), 15, Brushes.White, Palette.Strong, wrap: false),
@@ -377,7 +385,7 @@ sealed class MainWindow : Window
             ? Ui.Row(9, AppIcon.Small(22), Ui.Text(L("知了"), 13, Palette.Ink, FontWeights.Heavy, wrap: false), sep, Ui.Text(LF("还差 %@ 步", left), 13, Palette.AccentText, Palette.Strong, wrap: false), Ui.Text(L("继续设置"), 11, Palette.Secondary, wrap: false))
             : Ui.Row(9, AppIcon.Small(22), Ui.Text(L("知了"), 13, Palette.Ink, FontWeights.Heavy, wrap: false), sep, Ui.Text(app.AutoEnded ? L("会议已自动结束") : L("开始听"), 13, Palette.Ink, Palette.Strong, wrap: false), Ui.Text(Hotkey.Label.Replace('+', ' '), 11, Palette.Secondary, wrap: false));
         return Capsule(content, Palette.Surface, Palette.Line, 32, new Thickness(5, 0, 12, 0),
-            left > 0 ? () => { if (app.KeyStepFailed && app.Ling.HasKey) app.ShowAISettings(); else app.ShowOnboarding(); } : () => _ = app.ToggleListening(), left > 0 ? L("继续设置") : L("开始听"));
+            left > 0 ? () => { if (!app.Ling.HasKey || app.KeyStepFailed) app.ShowAISettings(); else app.ShowOnboarding(); } : () => _ = app.ToggleListening(), left > 0 ? L("继续设置") : L("开始听"));
     }
 
     FrameworkElement LivePill()

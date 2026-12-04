@@ -78,11 +78,11 @@ public sealed class AICheck
     public bool IsRunning => steps.Any(s => s.Kind == Kind.Running) || Notes?.Kind == Kind.Running;
     public bool IsBusy => steps.Any(s => s.Kind == Kind.Busy);
     public bool Passed => At is not null && Failure is null && !IsRunning;
-    public bool IsLowBalance => (Balance ?? double.PositiveInfinity) < LowBalance;
+    public bool IsLowBalance => false;
 
-    public bool NeedsUser => Failure is { } f ? f.Why is not (Reason.Busy or Reason.ServerError) : IsLowBalance;
+    public bool NeedsUser => Failure is { } f && f.Why is not (Reason.Busy or Reason.ServerError or Reason.NoCredit);
 
-    public static bool Blocks(Reason why) => why is Reason.InvalidKey or Reason.MgmtKey or Reason.NoCredit
+    public static bool Blocks(Reason why) => why is Reason.InvalidKey or Reason.MgmtKey
         or Reason.NoModel or Reason.BadAddress or Reason.NoJSON or Reason.Deaf;
 
     public bool Blocking => Failure is { } f && Blocks(f.Why);
@@ -124,7 +124,7 @@ public sealed class AICheck
         LingException.Kind.Network or LingException.Kind.Timeout => (StepId.Reach, Reason.Unreachable, null),
         LingException.Kind.InvalidKey => (StepId.Key, Reason.InvalidKey, null),
         LingException.Kind.RateLimited => (step, Reason.Busy, null),
-        LingException.Kind.Http when status == 402 => (StepId.Key, Reason.NoCredit, 402),
+        LingException.Kind.Http when status == 402 => (step, Reason.NoCredit, 402),
         LingException.Kind.Http when step == StepId.Hear && status is 400 or 404 or 415 or 422 => (StepId.Hear, Reason.Deaf, status),
         LingException.Kind.Http when step == StepId.Text && status is 400 or 404 => (StepId.Text, Reason.NoModel, status),
         LingException.Kind.Http => (step, Reason.ServerError, status),
@@ -246,8 +246,7 @@ public sealed class AICheck
         };
     }
 
-    public string? BalanceLine(string service) =>
-        IsLowBalance && Balance is { } b ? Strings.LF("%@ 余额快用完了（还剩 $%@）", service, Math.Max(0, b).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)) : null;
+    public string? BalanceLine(string service) => null;
 
     public string Summary
     {

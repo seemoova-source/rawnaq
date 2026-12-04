@@ -28,7 +28,9 @@ public static class VoiceCatalog
     public static string? MingLanguage(string code) => Key(code) is "ja" or "ko" or "de" or "fr" or "es" ? Key(code) : null;
 
     public static IReadOnlyList<VoiceOption> Cloud(string language, AIConfig config) =>
-        config.IsLing ? Ming(language) : config.Voices.Select(v => new VoiceOption(CloudPrefix + v.Id, v.Id, v.Gender)).ToList();
+        config.IsLing ? Ming(language)
+        : config.VoiceModel == SystemId ? []
+        : config.Voices.Select(v => new VoiceOption(CloudPrefix + v.Id, v.Id, v.Gender)).ToList();
 
     public static IReadOnlyList<VoiceOption> Ming(string language) => Key(language) switch
     {

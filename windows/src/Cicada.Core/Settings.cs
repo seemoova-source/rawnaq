@@ -8,7 +8,7 @@ public sealed class AppSettings
     [JsonPropertyName("target")] public string Target { get; set; } = "system";
     [JsonPropertyName("notesLanguage")] public string NotesLanguage { get; set; } = "system";
     [JsonPropertyName("model")] public string Model { get; set; } = LingClient.DefaultModel;
-    [JsonPropertyName("aiProvider")] public string AiProvider { get; set; } = "ling";
+    [JsonPropertyName("aiProvider")] public string AiProvider { get; set; } = "openrouter";
     [JsonPropertyName("aiModels")] public Dictionary<string, string> AiModels { get; set; } = [];
     [JsonPropertyName("aiHearModels")] public Dictionary<string, string> AiHearModels { get; set; } = [];
     [JsonPropertyName("aiVoiceModels")] public Dictionary<string, string> AiVoiceModels { get; set; } = [];
@@ -27,7 +27,7 @@ public sealed class AppSettings
     [JsonPropertyName("view")] public string View { get; set; } = "notes";
     [JsonPropertyName("trayHintShown")] public bool TrayHintShown { get; set; }
     [JsonPropertyName("showInCapture")] public bool ShowInCapture { get; set; }
-    [JsonPropertyName("onboarded")] public bool Onboarded { get; set; }
+    [JsonPropertyName("onboarded")] public bool Onboarded { get; set; } = true;
     [JsonPropertyName("heardSystemAudio")] public bool HeardSystemAudio { get; set; }
     [JsonPropertyName("sampleSeen")] public bool SampleSeen { get; set; }
     [JsonPropertyName("uiLanguage")] public string UiLanguage { get; set; } = "system";
