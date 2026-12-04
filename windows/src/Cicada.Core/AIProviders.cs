@@ -181,7 +181,7 @@ public sealed record AIConfig(AIProvider Provider, string? Base, string TextMode
         static string Or(string v, AIModel[] rec) => v.Length > 0 ? v : rec[0].Id;
         var voicePick = Pick(s.AiVoiceModels);
         var voiceId = voicePick.Length > 0 ? voicePick : VoiceCatalog.SystemId;
-        var voiceBase = voiceId == VoiceCatalog.SystemId ? null : p.Base;
-        return new(p, p.Base, Or(Pick(s.AiModels), p.TextModels), Or(Pick(s.AiHearModels), p.HearModels), voiceId, voiceBase, HearBase: p.Base);
+        var voiceBaseId = voiceId == VoiceCatalog.SystemId ? null : p.Base;
+        return new(p, p.Base, Or(Pick(s.AiModels), p.TextModels), Or(Pick(s.AiHearModels), p.HearModels), voiceId, voiceBaseId, HearBase: p.Base);
     }
 }
