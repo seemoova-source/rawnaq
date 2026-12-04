@@ -37,5 +37,7 @@ send state | tr ',' '\n' | grep -i '"lines"\|"translated"\|"notes"\|"problem"\|"
 echo "--- engines in memory"
 adb shell dumpsys meminfo "$pkg" | head -25
 adb shell "ps -A -o PID,RSS,NAME | grep -i 'llama\|whisper\|rawnaq'"
+echo "--- whisper.log"
+adb shell run-as "$pkg" sh -c "tail -40 cache/whisper.log; tail -15 cache/llama.log" 2>&1 | cut -c1-200
 echo "--- log"
 adb logcat -d -s Cicada | grep -i "ai custom\|listen:\|local:\|notes" | tail -40

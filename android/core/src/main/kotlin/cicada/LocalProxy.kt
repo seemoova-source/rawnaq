@@ -91,7 +91,7 @@ class LocalProxy(
             if (text.first != 200) { reply(out, text.first, text.second); return }
             val root = Json.parseObject(text.second) ?: run { reply(out, 502, "{}"); return }
             val data = root["data"].arr().toMutableList()
-            data.add(mapOf("id" to hearModel, "object" to "model"))
+            data.add(mapOf("id" to hearModel, "object" to "model", "input_modalities" to listOf("text", "audio")))
             reply(out, 200, Json.write(mapOf("object" to "list", "data" to data), pretty = false))
             return
         }
