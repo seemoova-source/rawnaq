@@ -57,6 +57,7 @@ sealed class Controller
     public readonly SpeakEngine Speak;
     public readonly WindowsVoice WindowsVoice = new();
     public readonly UpdateChecker Updates;
+    public readonly LocalEngine Local = new();
     public readonly Vocabulary Vocabulary;
     public readonly LiveFixes Fixes;
     public readonly FolderExporter FolderExport;
@@ -155,6 +156,8 @@ sealed class Controller
             return;
         }
         Log.Debug($"app: launch {(Paths.Dev ? "dev" : "release")} {Environment.OSVersion.Version}");
+        if (Settings.AiProvider == "local") Local.StartText();
+        application.Exit += (_, _) => Local.Stop();
         SetUpTray();
         Store.Audio = new MediaFoundationAudio();
         Store.FinishLeftovers();

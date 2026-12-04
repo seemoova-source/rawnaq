@@ -34,10 +34,14 @@ public sealed record AIProvider(string Id, string Name, string? Base, string? Si
 
     public static readonly AIProvider Custom = new("custom", "其他（兼容 OpenAI）", null, null, [], [], [], []);
 
+    // The models on this PC (LocalEngine): llama.cpp answers on loopback, nothing leaves the machine.
+    public static readonly AIProvider Local = new("local", "على هذا الجهاز", LocalEngine.TextBase, null,
+        [new(LocalEngine.TextAlias, "محلي")], [new(LocalEngine.TextAlias)], [], []);
+
     public static readonly AIProvider[] All = [OpenAi, OpenRouter, ZenMux, Custom];
 
     // Old settings files may still name Ling; it is resolved so they open, but it is never offered.
-    static readonly AIProvider[] Resolvable = [.. All, Ling];
+    static readonly AIProvider[] Resolvable = [.. All, Ling, Local];
 
     public static AIProvider Named(string? id) => Resolvable.FirstOrDefault(p => p.Id == id) ?? OpenAi;
 
