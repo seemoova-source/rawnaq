@@ -1119,7 +1119,7 @@ static class Tests
     {
         var key = new AIKey(new PlainProtector());
         key.Save("sk-test-0000000000");
-        return new LingClient(key, fake, clock: clock);
+        return new LingClient(key, fake, config: () => new AppSettings { AiProvider = "ling" }.AIConfig(), clock: clock);
     }
 
     sealed class FakeClock : GateClock
@@ -1937,6 +1937,8 @@ static class Tests
     {
         s ??= new AppSettings { AiProvider = "ling" };
         s.AiProvider = provider;
+        if (provider == "zenmux" && !s.AiVoiceModels.ContainsKey("zenmux")) s.AiVoiceModels["zenmux"] = "google/gemini-3.8-flash-tts";
+        if (provider == "openrouter" && !s.AiVoiceModels.ContainsKey("openrouter")) s.AiVoiceModels["openrouter"] = "google/gemini-3.8-flash-tts";
         var k = new AIKey(new PlainProtector(), service: () => s.AiProvider);
         k.Remove();
         if (key is not null) k.Save(key);
@@ -1947,11 +1949,11 @@ static class Tests
 
     public static void ServicesDefaultToTheirRecommendedModels()
     {
-        var c = new AppSettings { AiProvider = "zenmux" }.AIConfig();
+        var c = new AppSettings { AiProvider = "zenmux", AiVoiceModels = { ["zenmux"] = "google/gemini-3.8-flash-tts" } }.AIConfig();
         Equal("https://zenmux.ai/api/v1/", c.Base, "base");
         Equal("qwen/qwen3.8-omni-flash", c.HearModel, "hear");
         Equal("inclusionai/ling-3.0-flash", c.TextModel, "text");
-        Equal("google/gemini-3.8-flash-tts", c.VoiceModel, "voice");
+        Equal("system", c.VoiceModel, "voice starts on Windows");
         var ling = new AppSettings { AiProvider = "ling" }.AIConfig();
         Equal(("Ming-3.0-audio-flash", "Ling-3.1-flash"), (ling.HearModel, ling.TextModel), "Ling");
         Equal("Ling-3.0-flash", new AppSettings { AiProvider = "ling", Model = "Ling-3.0-flash" }.AIConfig().TextModel, "Ling keeps its own key");
@@ -2027,7 +2029,7 @@ static class Tests
         Check(s.AIConfig().HearElsewhere, "elsewhere");
         s.AiCustomHearBase = "http://example.com/v1";
         Equal(null, s.AIConfig().HearBase, "http off the local network is no address");
-        Equal("https://zenmux.ai/api/v1/", new AppSettings { AiProvider = "zenmux" }.AIConfig().HearBase, "other services: theirs");
+        Equal("https://zenmux.ai/api/v1/", new AppSettings { AiProvider = "zenmux", AiVoiceModels = { ["zenmux"] = "google/gemini-3.8-flash-tts" } }.AIConfig().HearBase, "other services: theirs");
         Equal("https://api.ant-ling.com/v1/", new AppSettings { AiProvider = "ling" }.AIConfig().HearBase, "Ling");
         Equal((AICheck.StepId.Hear, AICheck.Reason.Unreachable, (int?)null), AICheck.Classify(LingException.Kind.Network, 0, AICheck.StepId.Hear, hearElsewhere: true), "hear elsewhere");
         Equal((AICheck.StepId.Reach, AICheck.Reason.Unreachable, (int?)null), AICheck.Classify(LingException.Kind.Timeout, 0, AICheck.StepId.Hear), "same address");
@@ -2043,7 +2045,7 @@ static class Tests
         c.Shape(plain, 50, templateKwargs: false);
         Check(plain["chat_template_kwargs"] is null, "left out for a server that refused it");
         var zen = new JsonObject();
-        new AppSettings { AiProvider = "zenmux" }.AIConfig().Shape(zen, 50);
+        new AppSettings { AiProvider = "zenmux", AiVoiceModels = { ["zenmux"] = "google/gemini-3.8-flash-tts" } }.AIConfig().Shape(zen, 50);
         Check(zen["chat_template_kwargs"] is null, "only a custom service");
     }
 
@@ -2416,7 +2418,7 @@ static class Tests
     {
         byte[] wav = [1, 2, 3];
         Equal("{\"type\":\"audio_url\",\"audio_url\":{\"url\":\"data:audio/wav;base64,AQID\"}}", new AppSettings { AiProvider = "ling" }.AIConfig().AudioPart(wav, "Ming-3.0-audio-flash").ToJsonString(), "Ming");
-        var zen = new AppSettings { AiProvider = "zenmux" }.AIConfig();
+        var zen = new AppSettings { AiProvider = "zenmux", AiVoiceModels = { ["zenmux"] = "google/gemini-3.8-flash-tts" } }.AIConfig();
         Equal("{\"type\":\"input_audio\",\"input_audio\":{\"data\":\"AQID\",\"format\":\"wav\"}}", zen.AudioPart(wav, "google/gemini-3.1-flash-lite").ToJsonString(), "input_audio");
         Equal("data:audio/wav;base64,AQID", zen.AudioPart(wav, "qwen/qwen3.8-omni-flash")["input_audio"]!["data"]!.GetValue<string>(), "Qwen wants a data URL");
     }
@@ -2631,7 +2633,7 @@ static class Tests
         Equal("(Reach, Unreachable, )", C(LingException.Kind.Network, 0, AICheck.StepId.Text), "network");
         Equal("(Reach, Unreachable, )", C(LingException.Kind.Timeout, 0, AICheck.StepId.Key), "timeout");
         Equal("(Key, InvalidKey, )", C(LingException.Kind.InvalidKey, 0, AICheck.StepId.Text), "401");
-        Equal("(Key, NoCredit, 402)", C(LingException.Kind.Http, 402, AICheck.StepId.Text), "402");
+        Equal("(Text, NoCredit, 402)", C(LingException.Kind.Http, 402, AICheck.StepId.Text), "402");
         Equal("(Text, NoModel, 404)", C(LingException.Kind.Http, 404, AICheck.StepId.Text), "404");
         Equal("(Text, NoModel, 400)", C(LingException.Kind.Http, 400, AICheck.StepId.Text), "400");
         Equal("(Text, Busy, )", C(LingException.Kind.RateLimited, 0, AICheck.StepId.Text), "429");
@@ -2681,7 +2683,7 @@ static class Tests
 
     public static void OnlyWhatTheUserMustFixShowsBeyondThePanel()
     {
-        var blocking = new[] { AICheck.Reason.InvalidKey, AICheck.Reason.MgmtKey, AICheck.Reason.NoCredit, AICheck.Reason.NoModel, AICheck.Reason.BadAddress, AICheck.Reason.NoJSON, AICheck.Reason.Deaf };
+        var blocking = new[] { AICheck.Reason.InvalidKey, AICheck.Reason.MgmtKey, AICheck.Reason.NoModel, AICheck.Reason.BadAddress, AICheck.Reason.NoJSON, AICheck.Reason.Deaf };
         foreach (var why in Enum.GetValues<AICheck.Reason>())
             Equal(blocking.Contains(why), AICheck.Blocks(why), $"{why}");
         var key = new AICheck();
@@ -2813,7 +2815,7 @@ static class Tests
 
     public static void VoicesFollowTheService()
     {
-        var zen = new AppSettings { AiProvider = "zenmux" }.AIConfig();
+        var zen = new AppSettings { AiProvider = "zenmux", AiVoiceModels = { ["zenmux"] = "google/gemini-3.8-flash-tts" } }.AIConfig();
         Equal("cloud:Kore,cloud:Aoede,cloud:Charon,cloud:Puck,system", string.Join(",", VoiceCatalog.Options("ja", zen).Select(v => v.Id)), "Gemini's voices in every language, then Windows'");
         Equal("cloud:Kore", VoiceCatalog.DefaultId("en", zen, speaks: true), "the service's first");
         Equal("system", VoiceCatalog.DefaultId("en", zen, speaks: false), "Windows' until it can speak");
@@ -2871,14 +2873,14 @@ static class Tests
         Check(cloned["stream"]!.GetValue<bool>() && cloned["sample_rate"]!.GetValue<int>() == 24000, "streamed as Ming's other voices");
         var plain = LingClient.SpeechBody(ling, "Hello", "US_Emma", null);
         Check(plain["references"] is null && plain["voice"]!.GetValue<string>() == "US_Emma", "a built-in voice sends no reference");
-        var zen = LingClient.SpeechBody(new AppSettings { AiProvider = "zenmux" }.AIConfig(), "Hello", null, null, ("data:x", "y"));
+        var zen = LingClient.SpeechBody(new AppSettings { AiProvider = "zenmux", AiVoiceModels = { ["zenmux"] = "google/gemini-3.8-flash-tts" } }.AIConfig(), "Hello", null, null, ("data:x", "y"));
         Check(zen["references"] is null, "only Ling clones");
     }
 
     public static void OwnVoiceFallsBackWithoutItsRecordingOrLing()
     {
         var ling = new AppSettings { AiProvider = "ling" }.AIConfig();
-        var zen = new AppSettings { AiProvider = "zenmux" }.AIConfig();
+        var zen = new AppSettings { AiProvider = "zenmux", AiVoiceModels = { ["zenmux"] = "google/gemini-3.8-flash-tts" } }.AIConfig();
         var s = new AppSettings { SpeakVoices = { ["en"] = "clone" } };
         Equal("ming:US_Emma,ming:UK_George,ming:UK_Charlotte,system,clone", string.Join(",", VoiceCatalog.Options("en", ling, clone: true).Select(v => v.Id)), "offered last, once recorded");
         Check(!VoiceCatalog.Options("en", ling).Any(v => v.Id == "clone"), "not before");
@@ -3005,7 +3007,7 @@ static class Tests
     public static async Task HearingGoesToTheChosenHearModel()
     {
         Equal(12.0, Translator.HearTimeout(new AppSettings { AiProvider = "ling" }.AIConfig()), "Ming's timeout");
-        Equal(20.0, Translator.HearTimeout(new AppSettings { AiProvider = "zenmux" }.AIConfig()), "the others'");
+        Equal(20.0, Translator.HearTimeout(new AppSettings { AiProvider = "zenmux", AiVoiceModels = { ["zenmux"] = "google/gemini-3.8-flash-tts" } }.AIConfig()), "the others'");
         var old = LingClient.Spacing; LingClient.Spacing = 0;
         try
         {
