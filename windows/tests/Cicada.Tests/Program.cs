@@ -2551,19 +2551,22 @@ static class Tests
         finally { LingClient.Spacing = old; }
     }
 
-    public static async Task CheckReadsOpenRouterBalance()
+    public static async Task CheckNeverAsksForCredit()
     {
         var old = LingClient.Spacing; LingClient.Spacing = 0;
         try
         {
+            var asked = new List<string>();
             var (ling, _) = Using(new Service((url, _) =>
-                url.EndsWith("/key") ? Status(200, "{\"data\":{\"limit_remaining\":0.3}}")
-                : url.EndsWith("/credits") ? Status(200, "{\"data\":{\"total_credits\":10,\"total_usage\":3}}")
-                : url.EndsWith("models") ? Status(404) : Reply("OK")), "openrouter");
+            {
+                asked.Add(url);
+                return url.EndsWith("models") ? Status(404) : Reply("OK");
+            }), "openrouter");
             await ling.Check();
-            Equal(0.3, ling.Health.Balance, "the key's limit is the smaller");
-            Check(ling.Health.Passed && ling.Health.NeedsUser, "passed, but low");
-            Equal("OpenRouter 余额快用完了（还剩 $0.30）", ling.Health.BalanceLine("OpenRouter"), "balance line");
+            Check(ling.Health.Passed, "a valid key checks green");
+            Check(!ling.Health.NeedsUser, "a $0 account is nothing the user must fix");
+            Check(!asked.Any(u => u.EndsWith("/key") || u.EndsWith("/credits")), "no balance endpoint is called");
+            Equal<string?>(null, ling.Health.BalanceLine("OpenRouter"), "no balance line");
         }
         finally { LingClient.Spacing = old; }
     }
@@ -2688,7 +2691,7 @@ static class Tests
         away.Fail(AICheck.StepId.Reach, AICheck.Reason.Unreachable);
         Check(!away.Blocking && away.NeedsUser, "unreachable: the panel says so, no dot");
         var low = new AICheck { Balance = 0.3 };
-        Check(!low.Blocking && low.NeedsUser, "a low balance still works: no dot");
+        Check(!low.Blocking && !low.NeedsUser, "a balance never asks the user for anything");
         Check(!new AICheck().Blocking, "nothing known");
     }
 
@@ -2708,7 +2711,7 @@ static class Tests
         Equal(1.72, AICheck.BalanceFrom(key, null), "key only");
         Equal(null, AICheck.BalanceFrom(null, null), "nothing");
         var c = new AICheck { Balance = 0.3 };
-        Check(c.IsLowBalance && c.NeedsUser, "low");
+        Check(!c.IsLowBalance && !c.NeedsUser, "a balance is never a gate");
     }
 
     public static void ListedModelsReadsEveryID()
