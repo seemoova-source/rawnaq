@@ -156,6 +156,7 @@ sealed class Controller
             return;
         }
         Log.Debug($"app: launch {(Paths.Dev ? "dev" : "release")} {Environment.OSVersion.Version}");
+        LocalEngine.Current = Local;
         if (Settings.AiProvider == "local") Local.StartText();
         application.Exit += (_, _) => Local.Stop();
         SetUpTray();

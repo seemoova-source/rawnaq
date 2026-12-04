@@ -172,7 +172,7 @@ public sealed class LingClient
         return k;
     }
 
-    public bool HasKey => CurrentKey() is not null;
+    public bool HasKey => Config.Provider.Id == "local" || CurrentKey() is not null;
 
     public const string NotesKeyName = "custom-notes";
 
@@ -509,7 +509,7 @@ public sealed class LingClient
         var notesSide = (notes ?? priority == Priority.Notes) && audio is null && all.NotesApart;
         if (notesSide && all.NotesBadAddress) throw new LingException(LingException.Kind.NoKey);
         var c = notesSide ? all.ForNotes : all;
-        var k = (notesSide ? NotesKey() : CurrentKey()) ?? throw new LingException(LingException.Kind.NoKey);
+        var k = (notesSide ? NotesKey() : CurrentKey()) ?? (c.Provider.Id == "local" ? "" : throw new LingException(LingException.Kind.NoKey));
         if (notesSide ? Health.Notes?.Why is AICheck.Reason.InvalidKey or AICheck.Reason.MgmtKey : KeyState == KeyState.Invalid)
             throw new LingException(LingException.Kind.InvalidKey);
         var b = audio is null ? c.Base : c.Provider.Id == "custom" ? c.HearBase : c.HearBase ?? c.Base;

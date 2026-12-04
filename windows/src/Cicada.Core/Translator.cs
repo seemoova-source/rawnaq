@@ -42,6 +42,12 @@ public sealed class Translator(LingClient ling)
         var seconds = Math.Max(0, wav.Length - 44) / 32000.0;
         var prompt = HearPrompt(target, hint, Glossary());
         var config = ling.Config;
+        if (LocalEngine.Current is { } local && config.Provider.Id == "local")
+        {
+            if (await local.Transcribe(wav, hint, cancel) is { Length: > 0 } heard)
+                return ParseHeard($"LANG: {hint ?? "auto"}\nORIGINAL: {heard}", target, hint, seconds);
+            return null;
+        }
         var reply = await ling.Chat(prompt, HearInstruction(target), priority, maxTokens: HearTokens(seconds), timeout: HearTimeout(config),
                                     model: config.HearModel, audio: wav, cancel: cancel);
         return ParseHeard(reply, target, hint, seconds);

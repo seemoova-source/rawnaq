@@ -1,4 +1,6 @@
 using System.Diagnostics;
+using System.Net.Http.Headers;
+using System.Text.Json.Nodes;
 
 namespace Cicada;
 
@@ -26,7 +28,13 @@ public sealed class LocalEngine : IDisposable
     public static bool Present =>
         File.Exists(Path.Combine(ModelsDir, TextModel)) && File.Exists(TextExe);
 
+    /// <summary>The engine the app is using, set once at startup; the translator asks it to hear.</summary>
+    public static LocalEngine? Current { get; set; }
+
+    static readonly HttpClient Http = new() { Timeout = TimeSpan.FromMinutes(2) };
+
     readonly List<Process> started = [];
+    Process? hearer;
     readonly object gate = new();
 
     public bool Running { get { lock (gate) return started.Any(p => !p.HasExited); } }
@@ -66,6 +74,65 @@ public sealed class LocalEngine : IDisposable
         }
     }
 
+    public bool HearRunning { get { lock (gate) return hearer is { HasExited: false }; } }
+
+    /// <summary>Starts whisper-server, on demand: only when a chunk actually needs hearing.</summary>
+    public bool StartHear()
+    {
+        lock (gate)
+        {
+            if (hearer is { HasExited: false }) return true;
+            var model = Path.Combine(ModelsDir, HearModel);
+            if (!File.Exists(model) || !File.Exists(HearExe)) { Log.Debug("local: whisper model or runtime missing"); return false; }
+            try
+            {
+                var info = new ProcessStartInfo(HearExe)
+                {
+                    UseShellExecute = false,
+                    CreateNoWindow = true,
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true,
+                    WorkingDirectory = Path.GetDirectoryName(HearExe)!,
+                };
+                foreach (var a in new[] { "-m", model, "--host", "127.0.0.1", "--port", HearPort.ToString(), "-t", "4" })
+                    info.ArgumentList.Add(a);
+                var p = Process.Start(info);
+                if (p is null) return false;
+                p.OutputDataReceived += (_, e) => { if (e.Data is { Length: > 0 }) Log.Debug($"local: {e.Data}"); };
+                p.ErrorDataReceived += (_, e) => { if (e.Data is { Length: > 0 }) Log.Debug($"local: {e.Data}"); };
+                p.BeginOutputReadLine();
+                p.BeginErrorReadLine();
+                hearer = p;
+                Log.Debug($"local: whisper-server on {HearBase}");
+                return true;
+            }
+            catch (Exception e) { Log.Debug($"local: whisper start failed {e.GetType().Name}"); return false; }
+        }
+    }
+
+    /// <summary>One chunk of audio in, its transcript out. Null when the engine cannot answer.</summary>
+    public async Task<string?> Transcribe(byte[] wav, string? language, CancellationToken cancel = default)
+    {
+        if (!HearRunning && !StartHear()) return null;
+        try
+        {
+            using var form = new MultipartFormDataContent();
+            var audio = new ByteArrayContent(wav);
+            audio.Headers.ContentType = new MediaTypeHeaderValue("audio/wav");
+            form.Add(audio, "file", "audio.wav");
+            form.Add(new StringContent("json"), "response_format");
+            form.Add(new StringContent("0"), "temperature");
+            if (!string.IsNullOrWhiteSpace(language) && language is not ("auto" or "system"))
+                form.Add(new StringContent(language), "language");
+            using var res = await Http.PostAsync($"http://127.0.0.1:{HearPort}/inference", form, cancel);
+            var body = await res.Content.ReadAsStringAsync(cancel);
+            if (!res.IsSuccessStatusCode) { Log.Debug($"local: whisper answered {(int)res.StatusCode}"); return null; }
+            var text = JsonNode.Parse(body)?["text"]?.GetValue<string>();
+            return string.IsNullOrWhiteSpace(text) ? null : text.Trim();
+        }
+        catch (Exception e) { Log.Debug($"local: transcribe failed {e.GetType().Name}"); return null; }
+    }
+
     public void Stop()
     {
         lock (gate)
@@ -76,6 +143,12 @@ public sealed class LocalEngine : IDisposable
                 p.Dispose();
             }
             started.Clear();
+            if (hearer is { } h)
+            {
+                try { if (!h.HasExited) h.Kill(entireProcessTree: true); } catch { }
+                h.Dispose();
+                hearer = null;
+            }
         }
     }
 
