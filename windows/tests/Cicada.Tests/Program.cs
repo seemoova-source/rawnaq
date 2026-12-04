@@ -1547,7 +1547,7 @@ static class Tests
     }
 
     static SpeakEngine Speaker(LingClient ling, NoVoice voice, AppSettings? settings = null) =>
-        new(ling, new Translator(ling, new Fake(_ => new HttpResponseMessage(HttpStatusCode.ServiceUnavailable))), new SessionStore(), settings ?? new AppSettings(), () => "en", () => null, voice);
+        new(ling, new Translator(ling, new Fake(_ => new HttpResponseMessage(HttpStatusCode.ServiceUnavailable))), new SessionStore(), settings ?? new AppSettings { AiProvider = "ling" }, () => "en", () => null, voice);
 
     public static async Task SpeaksTheTranslationNeverTheOriginal()
     {
@@ -1935,7 +1935,7 @@ static class Tests
 
     static (LingClient ling, AppSettings settings) Using(Service fake, string provider = "zenmux", string? key = "sk-test-0000000000", AppSettings? s = null)
     {
-        s ??= new AppSettings();
+        s ??= new AppSettings { AiProvider = "ling" };
         s.AiProvider = provider;
         var k = new AIKey(new PlainProtector(), service: () => s.AiProvider);
         k.Remove();
@@ -2028,7 +2028,7 @@ static class Tests
         s.AiCustomHearBase = "http://example.com/v1";
         Equal(null, s.AIConfig().HearBase, "http off the local network is no address");
         Equal("https://zenmux.ai/api/v1/", new AppSettings { AiProvider = "zenmux" }.AIConfig().HearBase, "other services: theirs");
-        Equal("https://api.ant-ling.com/v1/", new AppSettings().AIConfig().HearBase, "Ling");
+        Equal("https://api.ant-ling.com/v1/", new AppSettings { AiProvider = "ling" }.AIConfig().HearBase, "Ling");
         Equal((AICheck.StepId.Hear, AICheck.Reason.Unreachable, (int?)null), AICheck.Classify(LingException.Kind.Network, 0, AICheck.StepId.Hear, hearElsewhere: true), "hear elsewhere");
         Equal((AICheck.StepId.Reach, AICheck.Reason.Unreachable, (int?)null), AICheck.Classify(LingException.Kind.Timeout, 0, AICheck.StepId.Hear), "same address");
     }
@@ -2415,7 +2415,7 @@ static class Tests
     public static void AudioGoesInTheFormEachModelTakes()
     {
         byte[] wav = [1, 2, 3];
-        Equal("{\"type\":\"audio_url\",\"audio_url\":{\"url\":\"data:audio/wav;base64,AQID\"}}", new AppSettings().AIConfig().AudioPart(wav, "Ming-3.0-audio-flash").ToJsonString(), "Ming");
+        Equal("{\"type\":\"audio_url\",\"audio_url\":{\"url\":\"data:audio/wav;base64,AQID\"}}", new AppSettings { AiProvider = "ling" }.AIConfig().AudioPart(wav, "Ming-3.0-audio-flash").ToJsonString(), "Ming");
         var zen = new AppSettings { AiProvider = "zenmux" }.AIConfig();
         Equal("{\"type\":\"input_audio\",\"input_audio\":{\"data\":\"AQID\",\"format\":\"wav\"}}", zen.AudioPart(wav, "google/gemini-3.1-flash-lite").ToJsonString(), "input_audio");
         Equal("data:audio/wav;base64,AQID", zen.AudioPart(wav, "qwen/qwen3.8-omni-flash")["input_audio"]!["data"]!.GetValue<string>(), "Qwen wants a data URL");
@@ -2440,7 +2440,7 @@ static class Tests
 
     public static void OneKeyFilePerService()
     {
-        var s = new AppSettings();
+        var s = new AppSettings { AiProvider = "ling" };
         var k = new AIKey(new PlainProtector(), service: () => s.AiProvider);
         k.Save("sk-ling-000000000");
         s.AiProvider = "zenmux";
@@ -2819,9 +2819,9 @@ static class Tests
         Equal("system", VoiceCatalog.DefaultId("en", zen, speaks: false), "Windows' until it can speak");
         var settings = new AppSettings { SpeakVoices = { ["en"] = "ming:US_Emma" } };
         Equal("cloud:Kore", VoiceCatalog.Chosen(settings, "en", zen, true), "a Ming voice isn't sent to ZenMux");
-        Equal("ming:US_Emma", VoiceCatalog.Chosen(settings, "en", new AppSettings().AIConfig(), true), "and is used again on Ling");
+        Equal("ming:US_Emma", VoiceCatalog.Chosen(settings, "en", new AppSettings { AiProvider = "ling" }.AIConfig(), true), "and is used again on Ling");
         var system = new AppSettings { SpeakVoices = { ["en"] = "system" } };
-        var ling = new AppSettings().AIConfig();
+        var ling = new AppSettings { AiProvider = "ling" }.AIConfig();
         Equal("system", VoiceCatalog.Chosen(system, "en", ling, true, windowsHasIt: true), "kept where Windows has it");
         Equal("ming:US_Emma", VoiceCatalog.Chosen(system, "en", ling, true, windowsHasIt: false), "the service's voice where it doesn't");
         Equal("ming:US_Emma", VoiceCatalog.Chosen(system, "en", ling, false, windowsHasIt: false), "even before the service is checked");
@@ -2861,7 +2861,7 @@ static class Tests
 
     public static void SendsTheOwnVoiceAsAReference()
     {
-        var ling = new AppSettings().AIConfig();
+        var ling = new AppSettings { AiProvider = "ling" }.AIConfig();
         var cloned = LingClient.SpeechBody(ling, "Hello", "US_Emma", "ja", ("data:audio/wav;base64,AAAA", "大家好"));
         var refs = cloned["references"]!.AsArray();
         Equal(1, refs.Count, "one reference");
@@ -2877,7 +2877,7 @@ static class Tests
 
     public static void OwnVoiceFallsBackWithoutItsRecordingOrLing()
     {
-        var ling = new AppSettings().AIConfig();
+        var ling = new AppSettings { AiProvider = "ling" }.AIConfig();
         var zen = new AppSettings { AiProvider = "zenmux" }.AIConfig();
         var s = new AppSettings { SpeakVoices = { ["en"] = "clone" } };
         Equal("ming:US_Emma,ming:UK_George,ming:UK_Charlotte,system,clone", string.Join(",", VoiceCatalog.Options("en", ling, clone: true).Select(v => v.Id)), "offered last, once recorded");
@@ -3004,7 +3004,7 @@ static class Tests
 
     public static async Task HearingGoesToTheChosenHearModel()
     {
-        Equal(12.0, Translator.HearTimeout(new AppSettings().AIConfig()), "Ming's timeout");
+        Equal(12.0, Translator.HearTimeout(new AppSettings { AiProvider = "ling" }.AIConfig()), "Ming's timeout");
         Equal(20.0, Translator.HearTimeout(new AppSettings { AiProvider = "zenmux" }.AIConfig()), "the others'");
         var old = LingClient.Spacing; LingClient.Spacing = 0;
         try
@@ -3822,7 +3822,7 @@ static class Tests
             store.Append(s.Id, new TranscriptLine { Id = "l1", Src = "Hello", SrcLang = "en", Dst = "你好", DstLang = "zh", T = 3 });
             store.End(s.Id, s.StartedAt.AddMinutes(30));
             store.Rename(s.Id, "周会");
-            var settings = new AppSettings();
+            var settings = new AppSettings { AiProvider = "ling" };
             var index = Path.Combine(dir, "FolderExport.json");
             var ex = new FolderExporter(store, settings, index) { Delay = TimeSpan.FromMilliseconds(20) };
             var stem = FolderExportFormat.Stem(store.Get(s.Id)!);
@@ -3868,7 +3868,7 @@ static class Tests
 
     public static void TalkKeyChoices()
     {
-        Equal("rcontrol", new AppSettings().TalkKey, "right Ctrl by default");
+        Equal("rcontrol", new AppSettings { AiProvider = "ling" }.TalkKey, "right Ctrl by default");
         Equal(0xA3, TalkKey.Named(null).Vk, "no name is right Ctrl");
         Equal(0xA3, TalkKey.Named("nonsense").Vk, "an unknown name is right Ctrl");
         Equal("f13", TalkKey.Choose(0x7C).Key?.Name, "F13 can be one");
