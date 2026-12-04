@@ -52,6 +52,8 @@ shot 09-listen-en
 echo "--- listen log (en)"; lg | grep -i "listen:\|ai \|hear\|local:" | tail -25 | cut -c1-200
 echo "en lines=$(num lines) translated=$(num translated) problem=$(val problem) notes=$(val notes)"
 [ "$(num lines)" -ge 1 ] 2>/dev/null && res ok "listening: English speech -> lines" || res fail "listening English" "lines=$(num lines) problem=$(val problem)"
+echo "EN->AR text: $(send state | grep -o '"text":\[[^]]*\]')"
+send state | grep -o '"text":\[[^]]*\]' | grep -q '[؀-ۿ].*|' ; true
 [ "$(num translated)" -ge 1 ] 2>/dev/null && res ok "translation English -> Arabic on the phone" || res fail "translation to Arabic" "translated=$(num translated)"
 send view subtitles >/dev/null; sleep 3; shot 10-view-subtitles; send view notes >/dev/null; sleep 3; shot 11-view-notes
 send overlay collapse >/dev/null; sleep 2; shot 12-overlay-collapsed; send overlay expand >/dev/null; sleep 2; shot 13-overlay-expanded
@@ -64,6 +66,8 @@ for i in $(seq 1 90); do n=$(num lines); [ "${n:-0}" -ge 1 ] && break; sleep 5; 
 shot 15-listen-ar
 echo "--- listen log (ar)"; lg | grep -i "listen:" | tail -25 | cut -c1-200
 echo "ar lines=$(num lines) translated=$(num translated) spoken=$(val spoken)"
+echo "AR->EN text: $(send state | grep -o '"text":\[[^]]*\]')"
+[ "$(num translated)" -ge 1 ] 2>/dev/null && res ok "translation Arabic -> English on the phone" || res fail "translation Arabic -> English" "translated=$(num translated) $(send state | grep -o '"text":\[[^]]*\]' | cut -c1-300)"
 [ "$(num lines)" -ge 1 ] 2>/dev/null && res ok "listening: Arabic speech -> lines" || res fail "listening Arabic" "lines=$(num lines) spoken=$(val spoken)"
 send stop >/dev/null; sleep 5
 # ---- records

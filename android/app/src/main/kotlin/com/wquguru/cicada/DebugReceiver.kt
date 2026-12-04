@@ -299,6 +299,7 @@ class DebugReceiver : BroadcastReceiver() {
                 "say" to mapOf("can" to listen.canSay, "holding" to listen.holding, "saying" to listen.saying, "muted" to listen.muted, "speaking" to app.voice.speaking, "their" to listen.theirLanguage, "problem" to listen.sayProblem),
                 "spoken" to listen.spoken,
                 "target" to listen.target,
+                "text" to (id?.let { app.store.lines(it).map { l -> listOf(l.src, l.dst ?: "", l.srcLang, l.dstLang).joinToString(" | ") } } ?: emptyList<String>()),
                 "heardSeconds" to Math.round(listen.heardSeconds * 10) / 10.0,
                 "peak" to Math.round(listen.peak * 10000) / 10000.0,
                 "problem" to (listen.problem ?: app.startProblem),

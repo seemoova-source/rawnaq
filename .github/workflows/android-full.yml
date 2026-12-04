@@ -35,7 +35,7 @@ jobs:
           espeak-ng -v en -s 150 "Good morning everyone. Today we will talk about the plan for the new library." -w /tmp/en0.wav
           espeak-ng -v ar -s 140 "صباح الخير جميعا. اليوم سنتحدث عن خطة المكتبة الجديدة." -w /tmp/ar0.wav
           ffmpeg -y -loglevel error -i /tmp/en0.wav -ar 16000 -ac 1 android/build/qa/en.wav
-          ffmpeg -y -loglevel error -i /tmp/ar0.wav -ar 16000 -ac 1 android/build/qa/ar.wav
+          ffmpeg -y -loglevel error -i android/scripts/qa-ar.wav -ar 16000 -ac 1 android/build/qa/ar.wav
           ls -l android/build/qa
       - name: KVM
         run: |
