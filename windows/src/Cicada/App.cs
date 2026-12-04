@@ -555,7 +555,7 @@ sealed class Controller
     public void StartListening(IAudioSource source)
     {
         if (Listen.Listening) return;
-        if (!Ling.HasKey) { ShowOnboarding(0); return; }
+        if (!Ling.HasKey) { ShowAISettings(); return; }
         Watch(source);
         AutoEnded = false;
         Ending = null;
@@ -945,16 +945,8 @@ sealed class Controller
 
     public bool KeyStepFailed => Ling.Health is { NeedsUser: true, Failure: not null };
 
-    public int SetupLeft
-    {
-        get
-        {
-            var (k, a, sm) = SetupDone;
-            if (Settings.Onboarded && k) return 0;
-            if (Settings.Onboarded && Ling.HasKey) return 1;
-            return (k ? 0 : 1) + (a ? 0 : 1) + (sm ? 0 : 1);
-        }
-    }
+    // Nothing to set up, ever: the app opens straight into the working window.
+    public int SetupLeft => 0;
 
     public void ShowOnboarding(int? step = null)
     {
