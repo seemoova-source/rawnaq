@@ -1412,17 +1412,17 @@ object Tests {
 
     fun findsTheNewestAndroidRelease() {
         val feed = Json.write(listOf(
-            release("v1.10.0", "Cicada-1.10.0.dmg"),
-            release("v1.11.0", "Cicada-1.11.0-Android.apk", draft = true),
-            release("v1.12.0", "Cicada-1.12.0-Android.apk", pre = true),
-            release("v1.9.2", "Cicada-1.9.2-Windows-x64.zip", "Cicada-1.9.2-Android.apk"),
-            release("v1.9.10", "Cicada-1.9.10-Android.apk"),
+            release("v1.10.0", "rawnaq-1.10.0.dmg"),
+            release("v1.11.0", "rawnaq-1.11.0-release.apk", draft = true),
+            release("v1.12.0", "rawnaq-1.12.0-release.apk", pre = true),
+            release("v1.9.2", "rawnaq-1.9.2-windows-x64.zip", "rawnaq-1.9.2-release.apk"),
+            release("v1.9.10", "rawnaq-1.9.10-release.apk"),
         ), pretty = false)
         val u = UpdateChecker.newestAndroid(UpdateChecker.decode(feed)!!)
         equal("1.9.10", u?.version, "newest with an APK")
-        equal("https://github.com/dl/Cicada-1.9.10-Android.apk", u?.apk, "apk url")
+        equal("https://github.com/dl/rawnaq-1.9.10-release.apk", u?.apk, "apk url")
         equal(1234L, u?.size, "size")
-        equal("1.9.2", UpdateChecker.newestAndroid(UpdateChecker.decode(Json.write(release("v1.9.2", "Cicada-1.9.2-Android.apk")))!!)?.version, "one release")
+        equal("1.9.2", UpdateChecker.newestAndroid(UpdateChecker.decode(Json.write(release("v1.9.2", "rawnaq-1.9.2-release.apk")))!!)?.version, "one release")
         equal(null, UpdateChecker.decode("{\"message\":\"Not Found\"}"), "an error object")
         equal(null, UpdateChecker.decode("<html>"), "not JSON")
         check(UpdateChecker.isNewer("2.10.0", "2.9.1"), "2.10 > 2.9")
@@ -1437,7 +1437,7 @@ object Tests {
             override fun send(url: String, method: String, body: String?, headers: Map<String, String>, timeoutMs: Int): Transport.Response {
                 calls++
                 check(headers["User-Agent"] != null, "User-Agent sent")
-                return Transport.Response(200, Json.write(listOf(release("v2.0.0", "Cicada-2.0.0-Android.apk"))))
+                return Transport.Response(200, Json.write(listOf(release("v2.0.0", "rawnaq-2.0.0-release.apk"))))
             }
         }
         val c = UpdateChecker("1.9.0", null, ok)
@@ -1461,7 +1461,7 @@ object Tests {
         check(!UpdateChecker.due(now - 1000, now, day), "just checked")
         check(UpdateChecker.due(now - day, now, day), "old enough")
         check(UpdateChecker.due(now + 1000, now, day), "clock set back")
-        val file = File(Paths.root, "feed.json").apply { writeText(Json.write(release("v3.0.0", "Cicada-3.0.0-Android.apk"))) }
+        val file = File(Paths.root, "feed.json").apply { writeText(Json.write(release("v3.0.0", "rawnaq-3.0.0-release.apk"))) }
         equal("3.0.0", UpdateChecker("1.0.0").apply { feed = file.path; check() }.available?.version, "a file feed")
         equal("3.0.0", UpdateChecker("1.0.0").apply { feed = file.toURI().toString(); check() }.available?.version, "a file:// feed")
         val s = AppSettings(updateLastChecked = 1_762_000_000_123L, updateNotified = "2.0.0")

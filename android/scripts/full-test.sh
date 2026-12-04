@@ -49,6 +49,7 @@ send target ar >/dev/null; push en.wav; push ar.wav
 send feed en.wav >/dev/null
 for i in $(seq 1 60); do n=$(num lines); [ "${n:-0}" -ge 1 ] && break; sleep 5; done; sleep 20
 shot 09-listen-en
+echo "--- listen log (en)"; lg | grep -i "listen:\|ai \|hear\|local:" | tail -25 | cut -c1-200
 echo "en lines=$(num lines) translated=$(num translated) problem=$(val problem) notes=$(val notes)"
 [ "$(num lines)" -ge 1 ] 2>/dev/null && res ok "listening: English speech -> lines" || res fail "listening English" "lines=$(num lines) problem=$(val problem)"
 [ "$(num translated)" -ge 1 ] 2>/dev/null && res ok "translation English -> Arabic on the phone" || res fail "translation to Arabic" "translated=$(num translated)"
@@ -61,6 +62,7 @@ send target en >/dev/null
 send feed ar.wav >/dev/null
 for i in $(seq 1 60); do n=$(num lines); [ "${n:-0}" -ge 1 ] && break; sleep 5; done; sleep 20
 shot 15-listen-ar
+echo "--- listen log (ar)"; lg | grep -i "listen:" | tail -25 | cut -c1-200
 echo "ar lines=$(num lines) translated=$(num translated) spoken=$(val spoken)"
 [ "$(num lines)" -ge 1 ] 2>/dev/null && res ok "listening: Arabic speech -> lines" || res fail "listening Arabic" "lines=$(num lines) spoken=$(val spoken)"
 send stop >/dev/null; sleep 5

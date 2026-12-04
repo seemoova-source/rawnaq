@@ -37,13 +37,13 @@ class UpdateChecker(
     private fun read(feed: String): String {
         if (feed.startsWith("file:")) return File(URI(feed)).readText()
         if (!feed.contains("://")) return File(feed).readText()
-        val r = transport.send(feed, "GET", null, mapOf("User-Agent" to "Cicada-Android", "Accept" to "application/vnd.github+json"), 20_000)
+        val r = transport.send(feed, "GET", null, mapOf("User-Agent" to "Rawnaq-Android", "Accept" to "application/vnd.github+json"), 20_000)
         if (r.status !in 200..299) throw java.io.IOException("HTTP ${r.status}")
         return r.body
     }
 
     companion object {
-        const val FEED = "https://api.github.com/repos/wquguru/cicada/releases?per_page=20"
+        const val FEED = "https://api.github.com/repos/seemoova-source/rawnaq/releases?per_page=20"
         const val STALE = 3600_000L
 
         fun due(last: Long?, now: Long, age: Long): Boolean =
@@ -64,7 +64,7 @@ class UpdateChecker(
                 if (r["draft"].bool() == true || r["prerelease"].bool() == true) continue
                 val apk = r["assets"].arr().mapNotNull { it.obj() }.firstOrNull {
                     val name = it["name"].str() ?: ""
-                    name.startsWith("Cicada-") && name.endsWith("-Android.apk")
+                    name.startsWith("rawnaq-") && name.endsWith("-release.apk")
                 } ?: continue
                 val u = Update((r["tag_name"].str() ?: continue).trimStart('v'), r["html_url"].str() ?: "",
                                apk["browser_download_url"].str(), apk["size"].num()?.toLong() ?: 0)
