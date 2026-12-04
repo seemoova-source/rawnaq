@@ -296,7 +296,7 @@ class NotesEngine(private val ling: LingClient, private val store: SessionStore)
             val task = part?.let { "that has just ended. It was long, so it is noted in parts: write the notes for part ${it.first} of ${it.second} only, from the lines below" }
                 ?: if (final) "that has just ended. Rewrite them from the whole transcript" else "that is still going on. Update them with the new lines"
             var p = "You keep notes for a meeting $task.\n" +
-                "Write the notes in $language. Return JSON only.\n"
+                "Write the notes in $language. ${Languages.answerRule(language)} Return JSON only.\n"
             if (!final) {
                 if (frozen > 0) {
                     p += "Earlier topics (settled: kept as they are, do not return them):\n" +
@@ -390,7 +390,7 @@ class NotesEngine(private val ling: LingClient, private val store: SessionStore)
 
         fun mergePrompt(parts: List<String>, lines: List<TranscriptLine>, language: String): String {
             var p = "You keep notes for a meeting that has just ended. It was long, so each part was noted on its own; below are those notes, in time order (JSON; evidence ids are transcript lines, L1 the first). Merge them into the notes for the whole meeting.\n" +
-                "Write the notes in $language. Return JSON only.\n\n"
+                "Write the notes in $language. ${Languages.answerRule(language)} Return JSON only.\n\n"
             for ((i, part) in parts.withIndex()) p += "Part ${i + 1} of ${parts.size}:\n$part\n\n"
             if (lines.isNotEmpty()) {
                 p += "This meeting ran ${Languages.clock(lines.last().t - lines.first().t)}. Return \"topics\": []: the parts' topics are kept as they are. Name and summarise the whole meeting, every part of it; keep each conclusion, to-do and term once, with the evidence ids it had (joined when you merge two).\n\n"

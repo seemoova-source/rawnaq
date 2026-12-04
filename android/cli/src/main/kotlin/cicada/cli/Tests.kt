@@ -585,7 +585,7 @@ object Tests {
     fun notesPromptIsTheMacs() {
         val lines = listOf(TranscriptLine(t = 1.0, src = "你好", speaker = "them"), TranscriptLine(t = 65.0, src = "我来说", speaker = "me"))
         val p = NotesEngine.prompt(MeetingNotes(), lines, 0, "Simplified Chinese", final = false)
-        check(p.startsWith("You keep notes for a meeting that is still going on. Update them with the new lines.\nWrite the notes in Simplified Chinese. Return JSON only.\n"), "opening")
+        check(p.startsWith("You keep notes for a meeting that is still going on. Update them with the new lines.\nWrite the notes in Simplified Chinese. " + Languages.answerRule("Simplified Chinese") + " Return JSON only.\n"), "opening")
         check(p.contains("[L1 00:01 对方] 你好\n[L2 01:05 你] 我来说"), "transcript lines")
         check(p.contains("These are the first lines: make one topic."), "first update")
         check(p.endsWith("No markdown, no text outside the JSON."), "ending")

@@ -79,26 +79,56 @@ object Languages {
 
     private fun isCjk(cp: Int) = cp in 0x3040..0x9FFF || cp in 0xAC00..0xD7AF
 
-    private fun count(text: String): Pair<Int, Int> {
-        var letters = 0; var cjk = 0
+    private fun isArabic(cp: Int) = cp in 0x0600..0x06FF || cp in 0x0750..0x077F || cp in 0x08A0..0x08FF ||
+        cp in 0xFB50..0xFDFF || cp in 0xFE70..0xFEFF
+
+    private fun count(text: String): IntArray {
+        var letters = 0; var cjk = 0; var arabic = 0; var cyrillic = 0; var hebrew = 0
         text.codePoints().forEach { cp ->
-            if (Character.isLetter(cp)) { letters++; if (isCjk(cp)) cjk++ }
+            if (Character.isLetter(cp)) {
+                letters++
+                when {
+                    isCjk(cp) -> cjk++
+                    isArabic(cp) -> arabic++
+                    cp in 0x0400..0x04FF -> cyrillic++
+                    cp in 0x0590..0x05FF -> hebrew++
+                }
+            }
         }
-        return letters to cjk
+        return intArrayOf(letters, cjk, arabic, cyrillic, hebrew)
     }
 
+    /** The line that keeps a small model in the language it was asked for. */
+    fun answerRule(language: String) =
+        "Write every word in $language and in its script. Never answer in another language or mix one in."
+
     fun inScript(text: String, target: String): Boolean {
-        val (letters, cjk) = count(text)
+        val c = count(text)
+        val letters = c[0]
         if (letters == 0) return true
-        val wantsCjk = target.startsWith("zh") || target.startsWith("ja") || target.startsWith("ko")
-        return if (wantsCjk) cjk > 0 else cjk * 2 <= letters
+        // A small model drifts into the language of its instructions: ask for the script, not just "not Chinese".
+        val head = target.take(2).lowercase()
+        return when {
+            head == "zh" || head == "ja" || head == "ko" -> c[1] > 0
+            head == "ar" -> c[2] * 5 >= letters
+            head == "ru" || head == "uk" || head == "bg" -> c[3] * 5 >= letters
+            head == "he" -> c[4] * 5 >= letters
+            else -> c[1] * 2 <= letters && c[2] * 2 <= letters
+        }
     }
 
     fun writtenIn(text: String, englishLanguage: String): Boolean {
-        val (letters, cjk) = count(text)
+        val c = count(text)
+        val letters = c[0]
         if (letters == 0) return true
-        val wantsCjk = listOf("Chinese", "Japanese", "Korean").any { englishLanguage.contains(it) }
-        return if (wantsCjk) cjk * 5 >= letters else cjk * 2 < letters
+        val wants = { words: List<String> -> words.any { englishLanguage.contains(it) } }
+        return when {
+            wants(listOf("Chinese", "Japanese", "Korean")) -> c[1] * 5 >= letters
+            wants(listOf("Arabic")) -> c[2] * 5 >= letters
+            wants(listOf("Russian", "Ukrainian", "Bulgarian")) -> c[3] * 5 >= letters
+            wants(listOf("Hebrew")) -> c[4] * 5 >= letters
+            else -> c[1] * 2 < letters && c[2] * 2 < letters
+        }
     }
 
     fun clock(t: Double): String {
