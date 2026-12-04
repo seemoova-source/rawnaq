@@ -369,3 +369,9 @@
 "已停止记录；插好麦克风后再开始听。" = "Stopped recording. Plug the microphone back in, then start listening.";
 "听不到电脑的声音了" = "Can't hear the PC's audio anymore";
 "已停止记录；稍后再开始听，或重启电脑后再试。" = "Stopped recording. Start listening again in a moment, or restart the PC and try again.";
+"这个版本不自动下载；请先自己装好虚拟声卡。" = "This build doesn't download it: install a virtual audio cable yourself first.";
+"التراخيص والإشعارات" = "Licences and notices";
+"整句用它；不行就留原文" = "Whole sentences go to it; if it fails, the line stays as heard";
+"内容将上传至 github.com/seemoova-source/rawnaq，拿到链接的人都能看。" = "It will be uploaded to github.com/seemoova-source/rawnaq. Anyone with the link can read it.";
+"连不上 github.com/seemoova-source/rawnaq，请检查网络。" = "Can't reach github.com/seemoova-source/rawnaq. Check your connection.";
+"这个版本不自动下载；请先自己装好虚拟声卡" = "This build doesn't download it: install a virtual audio cable yourself first";

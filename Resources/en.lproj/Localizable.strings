@@ -1363,7 +1363,6 @@
 "显示说话人名字" = "Show speaker names";
 "用密码保护" = "Protect with a password";
 "预览卡显示摘要" = "Show the summary in link previews";
-"内容将上传至 cicada.indaloop.app，拿到链接的人都能看。" = "It will be uploaded to cicada.indaloop.app. Anyone with the link can read it.";
 "内容" = "Content";
 "只分享纪要" = "Notes only";
 "纪要和双语全文" = "Notes and full bilingual transcript";
@@ -1377,7 +1376,6 @@
 "分享功能暂时关闭了。" = "Sharing is turned off for now.";
 "请先更新知了。" = "Update Rawnaq first.";
 "这场会议太长，可以只分享纪要。" = "This meeting is too long. You can share just the notes.";
-"连不上 cicada.indaloop.app，请检查网络。" = "Can't reach cicada.indaloop.app. Check your connection.";
 "服务器出了问题，请稍后再试。" = "Something went wrong on the server. Try again later.";
 "正在检查有没有敏感内容…" = "Checking for sensitive content…";
 "链接尚未生成。请先核对以下内容：" = "No link yet. Check these first:";
@@ -1681,3 +1679,10 @@
 "听不到你自己说的话 · 顶部红色结束后消失" = "Your own voice isn't included · The red at the top goes when it ends";
 "先在知了里点开始听" = "Start listening in Rawnaq first";
 "知了已结束收听" = "Rawnaq stopped listening";
+"这个版本不自动下载；请先自己装好虚拟声卡。" = "This build doesn't download it: install a virtual audio cable yourself first.";
+"التراخيص والإشعارات" = "Licences and notices";
+"整句用它；不行就留原文" = "Whole sentences go to it; if it fails, the line stays as heard";
+"内容将上传至 github.com/seemoova-source/rawnaq，拿到链接的人都能看。" = "It will be uploaded to github.com/seemoova-source/rawnaq. Anyone with the link can read it.";
+"连不上 github.com/seemoova-source/rawnaq，请检查网络。" = "Can't reach github.com/seemoova-source/rawnaq. Check your connection.";
+"这个版本不自动下载；请先自己装好虚拟声卡" = "This build doesn't download it: install a virtual audio cable yourself first";
+
