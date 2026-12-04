@@ -1,0 +1,64 @@
+name: android-engines
+
+# The phone's own models. Builds llama.cpp (answers) and whisper.cpp (hears) for Android with the NDK,
+# fetches the two small open models, hashes everything, and uploads it all to one public release
+# so the app can fetch it on first run. Both engines are MIT, Qwen2.5-1.5B is Apache-2.0,
+# Whisper is MIT. Run by hand.
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Release to upload to (created if missing)"
+        type: string
+        default: "models-android-1.0.0"
+
+jobs:
+  engines:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      NDK: ${{ github.workspace }}/ndk
+    steps:
+      - uses: actions/checkout@v4
+      - name: NDK
+        run: |
+          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "ndk;29.0.14206865" > /dev/null
+          echo "NDK_DIR=$ANDROID_HOME/ndk/29.0.14206865" >> "$GITHUB_ENV"
+      - name: Sources
+        run: |
+          git clone -q --depth 1 --branch v1.1.1 https://github.com/ggml-org/llama.cpp /tmp/llama.cpp
+          git clone -q --depth 1 --branch v1.9.6 https://github.com/ggml-org/whisper.cpp /tmp/whisper.cpp
+      - name: Build
+        run: |
+          mkdir -p out
+          for abi in arm64-v8a x86_64; do
+            common=(-DCMAKE_TOOLCHAIN_FILE=$NDK_DIR/build/cmake/android.toolchain.cmake -DANDROID_ABI=$abi -DANDROID_PLATFORM=android-29
+              -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DGGML_OPENMP=OFF -DGGML_NATIVE=OFF
+              -DCMAKE_EXE_LINKER_FLAGS=-Wl,-z,max-page-size=16384)
+            [[ $abi == arm64-v8a ]] && common+=(-DCMAKE_C_FLAGS=-march=armv8.2-a+dotprod -DCMAKE_CXX_FLAGS=-march=armv8.2-a+dotprod)
+            cmake -S /tmp/llama.cpp -B /tmp/b-llama-$abi "${common[@]}" -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_SERVER=ON -DLLAMA_BUILD_TOOLS=ON
+            cmake --build /tmp/b-llama-$abi -j4 --target llama-server
+            cmake -S /tmp/whisper.cpp -B /tmp/b-whisper-$abi "${common[@]}" -DWHISPER_BUILD_TESTS=OFF -DWHISPER_BUILD_EXAMPLES=ON -DWHISPER_BUILD_SERVER=ON
+            cmake --build /tmp/b-whisper-$abi -j4 --target whisper-server
+            cp /tmp/b-llama-$abi/bin/llama-server out/libllama-server-$abi.so
+            cp /tmp/b-whisper-$abi/bin/whisper-server out/libwhisper-server-$abi.so
+            $NDK_DIR/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip out/*-$abi.so
+          done
+          ls -l out
+      - name: Models
+        run: |
+          curl -sfL -o out/qwen2.5-1.5b-instruct-q4_k_m.gguf https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf
+          curl -sfL -o out/ggml-small-q5_1.bin https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small-q5_1.bin
+          (cd out && sha256sum * | tee SHA256SUMS.txt; ls -l)
+      - name: Upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release_tag }}
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "$TAG" --notes "Android on-device engines (llama.cpp, whisper.cpp) and the two small open models. See NOTICE."
+          gh release upload "$TAG" out/* --clobber
+      - uses: actions/upload-artifact@v4
+        with:
+          name: engines-sums
+          path: out/SHA256SUMS.txt
