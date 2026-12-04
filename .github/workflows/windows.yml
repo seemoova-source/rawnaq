@@ -44,7 +44,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cd windows/build
-          7z a -tzip ../../rawnaq-1.0.0-windows-x64-v4.zip Cicada-win-x64 >/dev/null
+          7z a -tzip ../../rawnaq-1.0.0-windows-x64-v5.zip Cicada-win-x64 >/dev/null
           cd ../..
-          gh release delete v1.0.0-dev4 --yes --cleanup-tag 2>/dev/null || true
-          gh release create v1.0.0-dev4 rawnaq-1.0.0-windows-x64-v4.zip --title "rawnaq v4 (no credit)" --notes "No-credit build: free OpenRouter models, opens straight into the main window." --target "$GITHUB_SHA"
+          gh release create v1.0.0-dev5 rawnaq-1.0.0-windows-x64-v5.zip --title "rawnaq v5 (no credit)" --notes "No-credit build: free OpenRouter models; never shows a setup checklist, even on an existing profile." --target "$GITHUB_SHA"
