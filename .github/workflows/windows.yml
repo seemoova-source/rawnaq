@@ -31,12 +31,12 @@ jobs:
         shell: bash
         run: |
           for rid in win-x64 win-arm64; do
-            dotnet publish windows/src/Cicada -c Release -r $rid -o windows/build/Cicada-$rid
+            dotnet publish windows/src/Cicada -c Release -r $rid -o windows/build/Rawnaq-$rid
           done
       - uses: actions/upload-artifact@v4
         with:
-          name: Cicada-windows
-          path: windows/build/Cicada-win-*
+          name: Rawnaq-windows
+          path: windows/build/Rawnaq-win-*
       - name: Release x64 zip
         if: github.event_name == 'push'
         shell: bash
@@ -44,6 +44,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cd windows/build
-          7z a -tzip ../../rawnaq-1.0.0-windows-x64-v5.zip Cicada-win-x64 >/dev/null
+          7z a -tzip ../../rawnaq-1.0.0-windows-x64-v5.zip Rawnaq-win-x64 >/dev/null
           cd ../..
           gh release create v1.0.0-dev5 rawnaq-1.0.0-windows-x64-v5.zip --title "rawnaq v5 (no credit)" --notes "No-credit build: free OpenRouter models; never shows a setup checklist, even on an existing profile." --target "$GITHUB_SHA"

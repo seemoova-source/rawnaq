@@ -25,5 +25,5 @@ public static class SetupPlan
 
     public static string ShortcutName(string language) => "روّنق";
     public static readonly string[] ShortcutNames = ["روّنق", "Rawnaq"];
-    public const string DisplayName = "知了 Cicada";
+    public const string DisplayName = "روّنق";
 }
