@@ -1848,7 +1848,7 @@ static class Tests
 
     public static void UpdateSkipsReleasesWithoutAWindowsZip()
     {
-        var list = UpdateChecker.Decode($"[{Rel("v1.6.0", "Cicada-1.6.0-macOS-AppleSilicon.zip")},{Rel("v1.5.0", "Cicada-1.5.0-Windows-x64.zip", "Cicada-1.5.0-Windows-ARM64.zip")}]")!;
+        var list = UpdateChecker.Decode($"[{Rel("v1.6.0", "Rawnaq-1.6.0-macOS-AppleSilicon.zip")},{Rel("v1.5.0", "Rawnaq-1.5.0-Windows-x64.zip", "Rawnaq-1.5.0-Windows-ARM64.zip")}]")!;
         var u = UpdateChecker.NewestWindows(list, "x64")!;
         Equal("1.5.0", u.Version, "newest with a Windows zip");
         Equal("https://example.com/Cicada-1.5.0-Windows-x64.zip", u.Zip, "this PC's zip");
@@ -1858,8 +1858,8 @@ static class Tests
 
     public static void UpdateOnArmFallsBackToX64AndSkipsDrafts()
     {
-        var draft = Rel("v2.0.0", "Cicada-2.0.0-Windows-x64.zip").Replace("\"tag_name\"", "\"draft\":true,\"tag_name\"");
-        var list = UpdateChecker.Decode($"[{draft},{Rel("v1.5.0", "Cicada-1.5.0-Windows-x64.zip")}]")!;
+        var draft = Rel("v2.0.0", "Rawnaq-2.0.0-Windows-x64.zip").Replace("\"tag_name\"", "\"draft\":true,\"tag_name\"");
+        var list = UpdateChecker.Decode($"[{draft},{Rel("v1.5.0", "Rawnaq-1.5.0-Windows-x64.zip")}]")!;
         var u = UpdateChecker.NewestWindows(list, "ARM64")!;
         Equal("1.5.0", u.Version, "draft skipped");
         Equal("https://example.com/Cicada-1.5.0-Windows-x64.zip", u.Zip, "x64 on ARM");
@@ -1868,11 +1868,11 @@ static class Tests
         Equal(null, UpdateChecker.Decode("<html>"), "not JSON");
         var withSetup = UpdateChecker.Decode("""
             [{"tag_name":"v1.6.0","html_url":"https://example.com/r","assets":[
-              {"name":"Cicada-1.6.0-Windows-x64.zip","browser_download_url":"https://example.com/z","size":5},
-              {"name":"Cicada-1.6.0-Windows-x64.exe","browser_download_url":"https://example.com/setup","size":7},
-              {"name":"Cicada-1.6.0-Windows-ARM64.exe","browser_download_url":"https://example.com/setup-arm","size":8}]},
+              {"name":"Rawnaq-1.6.0-Windows-x64.zip","browser_download_url":"https://example.com/z","size":5},
+              {"name":"Rawnaq-1.6.0-Windows-x64.exe","browser_download_url":"https://example.com/setup","size":7},
+              {"name":"Rawnaq-1.6.0-Windows-ARM64.exe","browser_download_url":"https://example.com/setup-arm","size":8}]},
              {"tag_name":"v1.7.0","html_url":"https://example.com/r2","assets":[
-              {"name":"Cicada-1.7.0-Windows-x64.exe","browser_download_url":"https://example.com/setup2","size":9}]}]
+              {"name":"Rawnaq-1.7.0-Windows-x64.exe","browser_download_url":"https://example.com/setup2","size":9}]}]
             """)!;
         var x = UpdateChecker.NewestWindows(withSetup, "x64")!;
         Equal("1.7.0", x.Version, "a release with only the installer counts");
@@ -1882,8 +1882,8 @@ static class Tests
         Equal(8L, older.Size, "its size");
         var legacy = UpdateChecker.Decode("""
             [{"tag_name":"v1.1.0","html_url":"https://example.com/r","assets":[
-              {"name":"Cicada-Setup.exe","browser_download_url":"https://example.com/old","size":3},
-              {"name":"Cicada-Setup-arm64.exe","browser_download_url":"https://example.com/old-arm","size":4}]}]
+              {"name":"Rawnaq-Setup.exe","browser_download_url":"https://example.com/old","size":3},
+              {"name":"Rawnaq-Setup-arm64.exe","browser_download_url":"https://example.com/old-arm","size":4}]}]
             """)!;
         Equal("https://example.com/old", UpdateChecker.NewestWindows(legacy, "x64")!.Download, "1.1.0's x64 name");
         Equal("https://example.com/old-arm", UpdateChecker.NewestWindows(legacy, "ARM64")!.Download, "1.1.0's ARM name");
@@ -1901,7 +1901,7 @@ static class Tests
     public static async Task UpdateCheckReadsAFeedFile()
     {
         var file = Path.Combine(Path.GetTempPath(), $"cicada-feed-{Environment.ProcessId}.json");
-        File.WriteAllText(file, $"[{Rel("v9.0.0", "Cicada-9.0.0-Windows-x64.zip", "Cicada-9.0.0-Windows-ARM64.zip")}]");
+        File.WriteAllText(file, $"[{Rel("v9.0.0", "Rawnaq-9.0.0-Windows-x64.zip", "Rawnaq-9.0.0-Windows-ARM64.zip")}]");
         DateTimeOffset? saved = null;
         var c = new UpdateChecker(null, at => saved = at) { Feed = file, Current = "1.0.0" };
         try
