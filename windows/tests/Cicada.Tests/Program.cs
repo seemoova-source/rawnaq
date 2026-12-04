@@ -25,7 +25,7 @@ if (args.Length > 0 && args[0] == "notes")
         new() { Id = "3", T = 40, Speaker = "me", Src = "طيب مين المسؤول عن التصميم؟", SrcLang = "ar" },
         new() { Id = "4", T = 55, Speaker = "them", Src = "سارة هتجهز التصميمات قبل يوم 20، وأحمد هيتابع الإعلانات.", SrcLang = "ar" },
     };
-    var prompt = Notes.Prompt(new MeetingNotes(), lines, 0, "Arabic", final: true);
+    var prompt = NotesEngine.Prompt(new MeetingNotes(), lines, 0, "Arabic", final: true);
     using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(10) };
     var payload = new JsonObject
     {
@@ -40,11 +40,11 @@ if (args.Length > 0 && args[0] == "notes")
     var raw = await http.PostAsync($"http://127.0.0.1:{LocalEngine.TextPort}/v1/chat/completions", body);
     var text = JsonNode.Parse(await raw.Content.ReadAsStringAsync())?["choices"]?[0]?["message"]?["content"]?.GetValue<string>() ?? "";
     Console.WriteLine("raw: " + text.Replace("\n", " "));
-    var parsed = Notes.Parse(text, lines.Select(l => l.T).ToList(), 0);
+    var parsed = NotesEngine.Parse(text, lines.Select(l => l.T).ToList(), 0);
     if (parsed is null) { Console.WriteLine("notes: the reply did not parse"); return 1; }
     Console.WriteLine($"title={parsed.Title} topics={parsed.Topics.Count} todos={parsed.Todos.Count}");
     Console.WriteLine("summary: " + parsed.Summary);
-    var arabic = Notes.Written(parsed, "Arabic");
+    var arabic = NotesEngine.Written(parsed, "Arabic");
     Console.WriteLine($"arabic={arabic}");
     return arabic && parsed.Topics.Count > 0 ? 0 : 1;
 }
