@@ -267,7 +267,7 @@ public sealed class AICheck
         }
     }
 
-    public static string HelpUrl => "https://cicada.indaloop.app" + (Strings.Language is "en" or "ja" or "ko" ? "/" + Strings.Language : "") + "/start/#proxy";
+    public static string HelpUrl => "https://github.com/seemoova-source/rawnaq" + (Strings.Language is "en" or "ja" or "ko" ? "/" + Strings.Language : "") + "/start/#proxy";
 
     public static string Ago(DateTimeOffset at, DateTimeOffset now)
     {

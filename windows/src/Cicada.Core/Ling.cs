@@ -157,7 +157,7 @@ public sealed class LingClient
         this.config = config ?? (() => AIConfig.Default);
         http = handler is null ? new HttpClient() : new HttpClient(handler);
         http.Timeout = Timeout.InfiniteTimeSpan;
-        http.DefaultRequestHeaders.UserAgent.ParseAdd("Cicada-Windows/0.1");
+        http.DefaultRequestHeaders.UserAgent.ParseAdd("Rawnaq-Windows/1.0");
         KeyState = CurrentKey() is null ? KeyState.None : KeyState.Unchecked;
     }
 

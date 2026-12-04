@@ -5,13 +5,13 @@ namespace Cicada;
 
 public static class Paths
 {
-    public static bool Dev { get; set; } = Environment.GetEnvironmentVariable("CICADA_DEV") == "1";
+    public static bool Dev { get; set; } = Environment.GetEnvironmentVariable("RAWNQ_DEV") == "1" || Environment.GetEnvironmentVariable("CICADA_DEV") == "1";
 
     public static string Root
     {
         get
         {
-            var home = Environment.GetEnvironmentVariable("CICADA_HOME");
+            var home = Environment.GetEnvironmentVariable("RAWNQ_HOME") ?? Environment.GetEnvironmentVariable("CICADA_HOME");
             if (!string.IsNullOrEmpty(home)) return home;
             var appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
             return Path.Combine(appData, Dev ? "Rawnaq Dev" : "Rawnaq");
@@ -21,7 +21,7 @@ public static class Paths
     public static string Sessions => Path.Combine(Root, "Sessions");
     public static string Settings => Path.Combine(Root, "settings.json");
     public static string KeyFile(string service = "ling") => Path.Combine(Root, service == "ling" ? "ling-api-key" : "ai-key-" + service);
-    public static string Log => Path.Combine(Path.GetTempPath(), Dev ? "cicada-dev-debug.log" : "cicada-debug.log");
+    public static string Log => Path.Combine(Path.GetTempPath(), Dev ? "rawnaq-dev-debug.log" : "rawnaq-debug.log");
 }
 
 public static class Log

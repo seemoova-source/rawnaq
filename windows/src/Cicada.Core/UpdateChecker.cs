@@ -16,7 +16,7 @@ public sealed class UpdateChecker
     public static readonly TimeSpan Stale = TimeSpan.FromHours(1);
 
     public string Feed { get; set; } = Environment.GetEnvironmentVariable("CICADA_UPDATE_FEED") is { Length: > 0 } f
-        ? f : "https://api.github.com/repos/wquguru/cicada/releases?per_page=20";
+        ? f : "";
 
     public string Current { get; set; } = "0";
 
@@ -38,7 +38,7 @@ public sealed class UpdateChecker
         this.remember = remember;
         http = new HttpClient(handler ?? Handler());
         http.Timeout = System.Threading.Timeout.InfiniteTimeSpan;
-        http.DefaultRequestHeaders.UserAgent.ParseAdd("Cicada-Windows");
+        http.DefaultRequestHeaders.UserAgent.ParseAdd("Rawnaq-Windows");
         http.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
     }
 
@@ -123,12 +123,12 @@ public sealed class UpdateChecker
             if (best is null || IsNewer(u.Version, best.Version)) best = u;
         }
         return best;
-        static bool IsZip(string name, string arch) => name.StartsWith("Cicada-") && name.EndsWith($"-Windows-{arch}.zip");
+        static bool IsZip(string name, string arch) => name.StartsWith("Rawnaq-") && name.EndsWith($"-Windows-{arch}.zip");
     }
 
     public static bool IsSetup(string name, string arch) =>
-        (name.StartsWith("Cicada-") && name.EndsWith($"-Windows-{arch}.exe")) || name == LegacySetupName(arch);
-    public static string LegacySetupName(string arch) => arch == "ARM64" ? "Cicada-Setup-arm64.exe" : "Cicada-Setup.exe";
+        (name.StartsWith("Rawnaq-") && name.EndsWith($"-Windows-{arch}.exe")) || name == LegacySetupName(arch);
+    public static string LegacySetupName(string arch) => arch == "ARM64" ? "Rawnaq-Setup-arm64.exe" : "Rawnaq-Setup.exe";
 
     public static bool ShouldNotify(string version, string? notified, bool busy) => !busy && version != notified;
 
@@ -146,7 +146,7 @@ public sealed class UpdateChecker
     {
         if (u.Setup is null || u.Checksums is null) throw new Failure("这个版本没有可安装的文件");
         var name = Path.GetFileName(new Uri(u.Setup).LocalPath);
-        var folder = Path.Combine(Path.GetTempPath(), $"CicadaUpdate-{u.Version}-{Guid.NewGuid():N}"[..40]);
+        var folder = Path.Combine(Path.GetTempPath(), $"RawnaqUpdate-{u.Version}-{Guid.NewGuid():N}"[..40]);
         Directory.CreateDirectory(folder);
         var file = Path.Combine(folder, name);
         string? expected;
@@ -179,7 +179,7 @@ public sealed class UpdateChecker
     {
         try
         {
-            foreach (var d in Directory.GetDirectories(temp ?? Path.GetTempPath(), "CicadaUpdate-*"))
+            foreach (var d in Directory.GetDirectories(temp ?? Path.GetTempPath(), "RawnaqUpdate-*"))
                 try { Directory.Delete(d, true); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }

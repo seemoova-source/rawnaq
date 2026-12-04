@@ -326,7 +326,7 @@ public sealed class ShareClient
     readonly string? root;
 
     public Uri Base => Environment.GetEnvironmentVariable("CICADA_SHARE_SERVER") is { Length: > 0 } s && Uri.TryCreate(s, UriKind.Absolute, out var u)
-        ? u : new Uri("https://cicada.indaloop.app");
+        ? u : new Uri("https://github.com/seemoova-source/rawnaq");
 
     string DeviceFile => Path.Combine(root ?? Paths.Root, "share-device.json");
 
@@ -403,7 +403,7 @@ public sealed class ShareClient
     {
         using var req = new HttpRequestMessage(new HttpMethod(method), new Uri(Base, path));
         if (body is not null) req.Content = new StringContent(body, Encoding.UTF8, "application/json");
-        req.Headers.TryAddWithoutValidation("X-Cicada-Client", $"{platform}/{version}");
+        req.Headers.TryAddWithoutValidation("X-Rawnaq-Client", $"{platform}/{version}");
         foreach (var (k, v) in headers ?? []) req.Headers.TryAddWithoutValidation(k, v);
         if (signer is var (key, id))
         {
@@ -411,10 +411,10 @@ public sealed class ShareClient
             var nonce = B64Url(RandomNumberGenerator.GetBytes(16));
             var hash = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(body ?? "")));
             var message = $"{method}\n{req.RequestUri!.PathAndQuery}\n{time}\n{nonce}\n{hash}";
-            req.Headers.TryAddWithoutValidation("X-Cicada-Device", id);
-            req.Headers.TryAddWithoutValidation("X-Cicada-Time", time);
-            req.Headers.TryAddWithoutValidation("X-Cicada-Nonce", nonce);
-            req.Headers.TryAddWithoutValidation("X-Cicada-Signature", B64Url(Ed25519.Sign(key, Encoding.UTF8.GetBytes(message))));
+            req.Headers.TryAddWithoutValidation("X-Rawnaq-Device", id);
+            req.Headers.TryAddWithoutValidation("X-Rawnaq-Time", time);
+            req.Headers.TryAddWithoutValidation("X-Rawnaq-Nonce", nonce);
+            req.Headers.TryAddWithoutValidation("X-Rawnaq-Signature", B64Url(Ed25519.Sign(key, Encoding.UTF8.GetBytes(message))));
         }
         try
         {

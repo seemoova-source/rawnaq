@@ -17,8 +17,11 @@
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <!-- Self-contained WPF is ~200 MB; compressed ~half. Starts a little slower the first time. -->
     <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
-    <Product>Rawnaq</Product>
-    <Company>wquguru</Company>
+    <Product>روّنق</Product>
+    <Company>Hamdi Khaled</Company>
+    <Authors>Hamdi Khaled</Authors>
+    <Copyright>© 2026 Hamdi Khaled</Copyright>
+    <AssemblyTitle>روّنق</AssemblyTitle>
   </PropertyGroup>
   <ItemGroup>
     <!-- WinForms is only here for the tray icon: keep its names out of the WPF code. -->

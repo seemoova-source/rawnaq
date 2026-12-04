@@ -90,7 +90,7 @@ public static class FolderExportFormat
         string[] lines =
         [
             "---",
-            "cicada: 1",
+            "rawnaq: 1",
             $"id: {Quote(s.Id)}",
             $"title: {Quote(Name(s))}",
             $"started: {Quote(Time(s.StartedAt, zone))}",
@@ -99,7 +99,7 @@ public static class FolderExportFormat
             $"languages: [{string.Join(", ", languages.Select(Quote))}]",
             $"source: {Quote(s.SourceFile is null ? "meeting" : "file")}",
             $"notes: {Quote(notes)}",
-            "tags: [\"cicada\"]",
+            "tags: [\"rawnaq\"]",
             "---",
         ];
         return string.Join("\n", lines) + "\n";
@@ -174,9 +174,9 @@ public static class FolderExportFormat
 
     public static string? Vault(string folder, IEnumerable<string>? vaults = null) => (vaults ?? ObsidianVaults()).FirstOrDefault(v => Under(folder, v));
 
-    public static string DocumentsFolder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Cicada");
+    public static string DocumentsFolder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Rawnaq");
 
-    public static string DefaultFolder() => ObsidianVaults().FirstOrDefault() is { } v ? Path.Combine(v, "Cicada") : DocumentsFolder;
+    public static string DefaultFolder() => ObsidianVaults().FirstOrDefault() is { } v ? Path.Combine(v, "Rawnaq") : DocumentsFolder;
 
     // MARK: Controlled folder access
 
@@ -460,7 +460,7 @@ public sealed class FolderExporter
 
     static void WriteAtomically(string path, string text)
     {
-        var tmp = Path.Combine(Path.GetDirectoryName(path)!, $".cicada-{Guid.NewGuid():N}.tmp");
+        var tmp = Path.Combine(Path.GetDirectoryName(path)!, $".rawnaq-{Guid.NewGuid():N}.tmp");
         try
         {
             File.WriteAllText(tmp, text, new UTF8Encoding(false));
@@ -484,7 +484,7 @@ public sealed class FolderExporter
     public static Problem? Probe(string folder)
     {
         if (Ensure(folder) is { } p) return p;
-        var file = Path.Combine(folder, ".cicada-check");
+        var file = Path.Combine(folder, ".rawnaq-check");
         try
         {
             File.WriteAllBytes(file, []);
