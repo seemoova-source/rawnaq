@@ -169,7 +169,7 @@ class ListenEngine(
         source?.let { it.onSamples = null; it.stop() }
         audio?.offer(END)
         worker?.join(5000)
-        val deadline = System.currentTimeMillis() + 15_000
+        val deadline = System.currentTimeMillis() + (if (sourceKind == "file") 300_000L else 15_000L)
         while (System.currentTimeMillis() < deadline) {
             val waiting = synchronized(gate) { inFlight.filter { !it.isDone } }
             if (waiting.isEmpty()) break

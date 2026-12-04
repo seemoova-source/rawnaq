@@ -47,7 +47,7 @@ echo "ai state: $(val key) / $(val ai | cut -c1-200)"
 # ---- listening: English recording, translate to Arabic
 send target ar >/dev/null; push en.wav; push ar.wav
 send feed en.wav >/dev/null
-for i in $(seq 1 60); do n=$(num lines); [ "${n:-0}" -ge 1 ] && break; sleep 5; done; sleep 20
+for i in $(seq 1 90); do n=$(num lines); [ "${n:-0}" -ge 1 ] && break; sleep 5; done; sleep 20
 shot 09-listen-en
 echo "--- listen log (en)"; lg | grep -i "listen:\|ai \|hear\|local:" | tail -25 | cut -c1-200
 echo "en lines=$(num lines) translated=$(num translated) problem=$(val problem) notes=$(val notes)"
@@ -60,7 +60,7 @@ send stop >/dev/null; sleep 5
 # ---- Arabic recording, translate to English
 send target en >/dev/null
 send feed ar.wav >/dev/null
-for i in $(seq 1 60); do n=$(num lines); [ "${n:-0}" -ge 1 ] && break; sleep 5; done; sleep 20
+for i in $(seq 1 90); do n=$(num lines); [ "${n:-0}" -ge 1 ] && break; sleep 5; done; sleep 20
 shot 15-listen-ar
 echo "--- listen log (ar)"; lg | grep -i "listen:" | tail -25 | cut -c1-200
 echo "ar lines=$(num lines) translated=$(num translated) spoken=$(val spoken)"
