@@ -131,7 +131,16 @@ class LocalProxy(
             val text = (if (status < 400) c.inputStream else c.errorStream)?.readBytes()?.toString(Charsets.UTF_8) ?: ""
             if (status != 200) { reply(out, if (status == 503) 503 else 502, "{\"error\":{\"message\":\"hearing engine answered $status\"}}"); return }
             val said = Json.parseObject(text)?.get("text").str()?.trim().orEmpty()
-            val answer = if (said.isEmpty() || said.trim('.', ' ', '[', ']').equals("BLANK_AUDIO", true)) "NONE" else said
+            val tag = Json.parseObject(text)?.get("language").str()?.trim()?.lowercase()
+            val arabic = said.count { it in '\u0600'..'\u06FF' } * 2 > said.count { it.isLetter() }
+            val code = when {
+                arabic -> "ar"
+                !tag.isNullOrEmpty() && tag != "auto" -> tag
+                said.any { it in '\u4E00'..'\u9FFF' } -> "zh"
+                else -> "en"
+            }
+            val answer = if (said.isEmpty() || said.trim('.', ' ', '[', ']').equals("BLANK_AUDIO", true)) "NONE"
+                         else "LANG: $code\nORIGINAL: $said"
             reply(out, 200, Json.write(mapOf(
                 "id" to "local-hear", "object" to "chat.completion", "model" to hearModel,
                 "choices" to listOf(mapOf("index" to 0, "finish_reason" to "stop",
