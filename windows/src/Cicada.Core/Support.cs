@@ -128,7 +128,7 @@ public static class Languages
 
     /// <summary>The line that keeps a small model in the language it was asked for.</summary>
     public static string AnswerRule(string englishLanguage) =>
-        $"Write every word in {englishLanguage}, in the script {englishLanguage} is written in. Never answer in another language or mix one in.";
+        $"Write every word in {englishLanguage} and in its script. Never answer in another language or mix one in.";
 
     public static string Clock(double t)
     {

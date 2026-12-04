@@ -961,7 +961,8 @@ static class Tests
     {
         var lines = new List<TranscriptLine> { new() { T = 1, Src = "你好", Speaker = "them" }, new() { T = 65, Src = "我来说", Speaker = "me" } };
         var p = NotesEngine.Prompt(new MeetingNotes(), lines, 0, "Simplified Chinese", final: false);
-        Check(p.StartsWith("You keep notes for a meeting that is still going on. Update them with the new lines.\nWrite the notes in Simplified Chinese. Return JSON only.\n"), "opening");
+        Check(p.StartsWith("You keep notes for a meeting that is still going on. Update them with the new lines.\nWrite the notes in Simplified Chinese. "
+            + Languages.AnswerRule("Simplified Chinese") + " Return JSON only.\n"), "opening");
         Check(p.Contains("[L1 00:01 对方] 你好\n[L2 01:05 你] 我来说"), "transcript lines");
         Check(p.Contains("These are the first lines: make one topic."), "first update");
         Check(p.EndsWith("No markdown, no text outside the JSON."), "ending");
