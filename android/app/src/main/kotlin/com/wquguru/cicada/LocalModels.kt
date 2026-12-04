@@ -25,8 +25,8 @@ object LocalModels {
 
     class Piece(val name: String, val size: Long, val sha256: String)
 
-    val TEXT = Piece("qwen2.5-1.5b-instruct-q4_k_m.gguf", 1_117_320_736, "TEXT_SHA")
-    val HEAR = Piece("ggml-small-q5_1.bin", 190_085_487, "HEAR_SHA")
+    val TEXT = Piece("qwen2.5-1.5b-instruct-q4_k_m.gguf", 1_117_320_736, "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e")
+    val HEAR = Piece("ggml-small-q5_1.bin", 190_085_487, "ae85e4a935d7a567bd102fe55afc16bb595bdb618e11b2fc7591bc08120411bb")
     val PIECES = listOf(TEXT, HEAR)
 
     enum class Phase { Idle, Download, Check, Load, Ready, Failed }
