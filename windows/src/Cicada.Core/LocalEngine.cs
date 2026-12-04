@@ -96,6 +96,24 @@ public sealed class LocalEngine : IDisposable
         return false;
     }
 
+    /// <summary>Waits until whisper-server is listening, so the first chunk is not posted to a server still loading its model.</summary>
+    public async Task<bool> HearReady(TimeSpan within, CancellationToken cancel = default)
+    {
+        var until = DateTime.UtcNow + within;
+        while (DateTime.UtcNow < until)
+        {
+            try
+            {
+                using var res = await Http.GetAsync($"http://127.0.0.1:{HearPort}/health", cancel);
+                return true;
+            }
+            catch (OperationCanceledException) { return false; }
+            catch { }
+            try { await Task.Delay(1000, cancel); } catch { return false; }
+        }
+        return false;
+    }
+
     public bool HearRunning { get { lock (gate) return hearer is { HasExited: false }; } }
 
     /// <summary>Starts whisper-server, on demand: only when a chunk actually needs hearing.</summary>
@@ -136,6 +154,7 @@ public sealed class LocalEngine : IDisposable
     public async Task<string?> Transcribe(byte[] wav, string? language, CancellationToken cancel = default)
     {
         if (!HearRunning && !StartHear()) return null;
+        if (!await HearReady(TimeSpan.FromSeconds(150), cancel)) { Log.Debug("local: whisper never became ready"); return null; }
         try
         {
             using var form = new MultipartFormDataContent();
