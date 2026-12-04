@@ -121,7 +121,7 @@ class Translator(private val ling: LingClient, private val transport: Transport 
     private fun enc(s: String) = URLEncoder.encode(s, "UTF-8")
 
     companion object {
-        fun hearTimeout(ling: LingClient) = if (ling.config().isLing) 12.0 else 20.0
+        fun hearTimeout(ling: LingClient) = if (ling.config().isLing) 12.0 else if (ling.config().base?.let { Providers.isNearby(it) } == true) 90.0 else 20.0
 
         fun namesLine(names: List<String>): String =
             "\nNames the notes guessed (spellings to use; a misheard form only where it plainly means that name): " + names.joinToString("; ")

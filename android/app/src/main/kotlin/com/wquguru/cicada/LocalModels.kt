@@ -100,6 +100,7 @@ object LocalModels {
         if (!waitText(300_000)) throw IllegalStateException("the model did not start")
         Log.d("local: ready")
         set(Phase.Ready)
+        Thread { try { startHear(c) } catch (_: Exception) {} }.start()
     }
 
     private fun fetch(c: Context, p: Piece) {

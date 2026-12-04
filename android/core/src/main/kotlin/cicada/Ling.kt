@@ -345,7 +345,7 @@ class LingClient(
                     if (c.hearModel.isEmpty()) throw LingException(LingException.Kind.Http, 404)
                     if (c.hearBase == null) return finishCheck(r.fail(AICheck.StepID.Hear, AICheck.Reason.BadAddress, reached = false), c)
                     try {
-                        chat("Transcribe the audio.", "Reply with what is said, or NONE.", Priority.Speak, maxTokens = 10, timeout = 20.0,
+                        chat("Transcribe the audio.", "Reply with what is said, or NONE.", Priority.Speak, maxTokens = 10, timeout = if (c.base?.let { Providers.isNearby(it) } == true) 90.0 else 20.0,
                              model = c.hearModel, audio = silenceWav())
                     } catch (e: LingException) {
                         if (e.kind != LingException.Kind.Hijacked && e.kind != LingException.Kind.Parse) throw e
