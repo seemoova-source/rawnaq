@@ -46,7 +46,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cd windows/build
-          7z a -tzip ../../rawnaq-1.0.0-windows-x64-v5.zip Rawnaq-win-x64 >/dev/null
+          7z a -tzip ../../rawnaq-1.0.0-windows-x64-v6.zip Rawnaq-win-x64 >/dev/null
           cd ../..
-          gh release view v1.0.0-dev5 >/dev/null 2>&1 || gh release create v1.0.0-dev5 --title "rawnaq v5" --notes "No credit, no setup checklist, renamed to روّنق." --target "$GITHUB_SHA"
-          gh release upload v1.0.0-dev5 rawnaq-1.0.0-windows-x64-v5.zip --clobber
+          gh release view v1.0.0-dev6 >/dev/null 2>&1 || gh release create v1.0.0-dev6 --title "rawnaq v6" --notes "روّنق: no paths left to the upstream project, our own changelog and modification notice, and the local engine that runs the model on this PC." --target "$GITHUB_SHA"
+          gh release upload v1.0.0-dev6 rawnaq-1.0.0-windows-x64-v6.zip --clobber
