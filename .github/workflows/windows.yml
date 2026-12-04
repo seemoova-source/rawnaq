@@ -33,7 +33,7 @@ jobs:
           for rid in win-x64 win-arm64; do
             dotnet publish windows/src/Cicada -c Release -r $rid -o windows/build/Rawnaq-$rid
             find windows/build/Rawnaq-$rid -name '*.pdb' -delete
-            mkdir -p windows/build/Rawnaq-$rid/licenses && cp LICENSE windows/build/Rawnaq-$rid/licenses/LICENSE && cp NOTICE windows/build/Rawnaq-$rid/licenses/NOTICE.txt
+            mkdir -p windows/build/Rawnaq-$rid/licenses && cp LICENSE windows/build/Rawnaq-$rid/licenses/LICENSE && cp NOTICE windows/build/Rawnaq-$rid/licenses/NOTICE.txt && cp MODIFICATIONS.md windows/build/Rawnaq-$rid/licenses/MODIFICATIONS.md
           done
       - uses: actions/upload-artifact@v4
         with:
