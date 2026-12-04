@@ -63,11 +63,27 @@ public sealed class AppSettings
             {
                 // Ling is not ours and is no longer offered: a settings file that still names it moves to the default service.
                 if (s.AiProvider == "ling") s.AiProvider = "openrouter";
+                // Nobody ever saved a key, and the models that ship with the app are on this PC: start there
+                // rather than on a hosted service that would ask for a key and a card.
+                if (s.AiProvider == "openrouter" && !AnyKeyFile() && LocalEngine.Present) s.AiProvider = "local";
                 return s;
             }
         }
         catch (Exception e) { Log.Debug($"settings: unreadable, defaults used ({e.GetType().Name})"); }
-        return new AppSettings();
+        // A first run on a machine that already has the models bundled opens on the engine on this PC.
+        return LocalEngine.Present ? new AppSettings { AiProvider = "local" } : new AppSettings();
+    }
+
+    /// <summary>True when a key for any service was ever saved, so a hosted choice stays the user's.</summary>
+    static bool AnyKeyFile()
+    {
+        try
+        {
+            if (File.Exists(Paths.KeyFile())) return true;
+            var dir = Path.GetDirectoryName(Paths.KeyFile());
+            return dir is not null && Directory.Exists(dir) && Directory.EnumerateFiles(dir, "ai-key-*").Any();
+        }
+        catch { return false; }
     }
 
     public void Save()
