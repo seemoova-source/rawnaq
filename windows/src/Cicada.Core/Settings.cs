@@ -59,7 +59,12 @@ public sealed class AppSettings
     {
         try
         {
-            if (File.Exists(Paths.Settings) && Json.Read<AppSettings>(File.ReadAllText(Paths.Settings)) is { } s) return s;
+            if (File.Exists(Paths.Settings) && Json.Read<AppSettings>(File.ReadAllText(Paths.Settings)) is { } s)
+            {
+                // Ling is not ours and is no longer offered: a settings file that still names it moves to the default service.
+                if (s.AiProvider == "ling") s.AiProvider = "openrouter";
+                return s;
+            }
         }
         catch (Exception e) { Log.Debug($"settings: unreadable, defaults used ({e.GetType().Name})"); }
         return new AppSettings();
