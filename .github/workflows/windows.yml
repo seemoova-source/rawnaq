@@ -10,6 +10,9 @@ on:
     paths: ["windows/**", "Resources/**/Localizable.strings", ".github/workflows/windows.yml"]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: windows-latest
@@ -34,3 +37,14 @@ jobs:
         with:
           name: Cicada-windows
           path: windows/build/Cicada-win-*
+      - name: Release x64 zip
+        if: github.event_name == 'push'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd windows/build
+          7z a -tzip ../../rawnaq-1.0.0-windows-x64-v4.zip Cicada-win-x64 >/dev/null
+          cd ../..
+          gh release delete v1.0.0-dev4 --yes --cleanup-tag 2>/dev/null || true
+          gh release create v1.0.0-dev4 rawnaq-1.0.0-windows-x64-v4.zip --title "rawnaq v4 (no credit)" --notes "No-credit build: free OpenRouter models, opens straight into the main window." --target "$GITHUB_SHA"
