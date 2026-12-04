@@ -1977,7 +1977,7 @@ static class Tests
         Equal(AICheck.StepId.Text, AICheck.Classify(LingException.Kind.Http, 402, AICheck.StepId.Text)!.Value.Step, "a 402 on a probe does not turn the key red");
         var zero = new AICheck { Balance = 0 };
         Check(!zero.IsLowBalance, "a $0 balance is not low");
-        Equal(null, zero.BalanceLine("OpenRouter"), "no balance banner at $0");
+        Equal<string?>(null, zero.BalanceLine("OpenRouter"), "no balance banner at $0");
     }
 
     public static void ChosenModelsAndACustomService()
