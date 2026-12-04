@@ -3889,4 +3889,30 @@ static class Tests
         Equal("0+4", string.Join(",", TranscriptSearch.Spans("江充江松说", ["江充", "江松"]).Select(s => $"{s.Start}+{s.Length}")), "touching terms merge");
         Equal(0, TranscriptSearch.Spans("nothing here", ["budget"]).Count, "nothing to mark");
     }
+
+    // MARK: the models that ship with the app
+
+    public static void ThePartsJoinIntoTheModelAndAMismatchIsRefused()
+    {
+        var dir = Path.Combine(Paths.Root, "model-join-test");
+        Directory.CreateDirectory(dir);
+        var first = Path.Combine(dir, "a.part");
+        var second = Path.Combine(dir, "b.part");
+        File.WriteAllBytes(first, [1, 2, 3, 4]);
+        File.WriteAllBytes(second, [5, 6, 7, 8]);
+        var whole = Path.Combine(dir, "whole.bin");
+        File.WriteAllBytes(whole, [1, 2, 3, 4, 5, 6, 7, 8]);
+        var expected = ModelSetup.Sha256(whole);
+        var joined = Path.Combine(dir, "joined.bin");
+        Check(ModelSetup.Join([first, second], joined, expected), "the parts join into the model");
+        Equal(expected, ModelSetup.Sha256(joined), "the joined file is the model");
+        var refused = Path.Combine(dir, "refused.bin");
+        Check(!ModelSetup.Join([first, second], refused, new string('0', 64)), "a wrong hash is refused");
+        Check(!File.Exists(refused), "nothing is left behind when the hash does not match");
+        var missing = Path.Combine(dir, "missing.bin");
+        Check(!ModelSetup.Join([first, Path.Combine(dir, "gone.part")], missing, expected), "a missing part is refused");
+        Check(!File.Exists(missing), "nothing is left behind when a part is missing");
+        Equal(expected, ModelSetup.Sha256(whole), "the source file is untouched");
+        Directory.Delete(dir, true);
+    }
 }
