@@ -131,7 +131,7 @@ object Tests {
             val wav = java.util.Base64.getEncoder().encodeToString(ByteArray(64) { 7 })
             val audio = """{"messages":[{"role":"user","content":[{"type":"input_audio","input_audio":{"data":"$wav","format":"wav"}},{"type":"text","text":"x"}]}]}"""
             val heard = post(audio)
-            check(Json.parseObject(heard.second)!!["choices"].arr()[0].obj()!!["message"].obj()!!["content"] == said, "audio comes back as the transcript")
+            check(Json.parseObject(heard.second)!!["choices"].arr()[0].obj()!!["message"].obj()!!["content"] == "LANG: ar\nORIGINAL: " + said, "audio comes back as LANG/ORIGINAL lines")
             check(hearBody.contains("name=\"file\"") && hearBody.contains("response_format"), "multipart to whisper")
             said = ""
             check(post(audio).second.contains("NONE"), "silence is NONE")
