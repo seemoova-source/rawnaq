@@ -1949,7 +1949,7 @@ static class Tests
 
     public static void ServicesDefaultToTheirRecommendedModels()
     {
-        var c = new AppSettings { AiProvider = "zenmux", AiVoiceModels = { ["zenmux"] = "google/gemini-3.8-flash-tts" } }.AIConfig();
+        var c = new AppSettings { AiProvider = "zenmux" }.AIConfig();
         Equal("https://zenmux.ai/api/v1/", c.Base, "base");
         Equal("qwen/qwen3.8-omni-flash", c.HearModel, "hear");
         Equal("inclusionai/ling-3.0-flash", c.TextModel, "text");
