@@ -3686,12 +3686,12 @@ static class Tests
             }
             else
             {
-                string H(string k) => r.Headers.TryGetValues("X-Cicada-" + k, out var v) ? v.First() : "";
+                string H(string k) => r.Headers.TryGetValues("X-Rawnaq-" + k, out var v) ? v.First() : "";
                 var message = $"{r.Method.Method}\n{path}\n{H("Time")}\n{H("Nonce")}\n{Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes(body)))}";
                 Check(Ed25519.Verify(Pub!, Encoding.UTF8.GetBytes(message), UnB64Url(H("Signature"))), "signed " + path);
                 Check(Regex.IsMatch(H("Nonce"), "^[A-Za-z0-9_-]{16,64}$"), "nonce");
             }
-            Check(r.Headers.GetValues("X-Cicada-Client").First() == "windows/9.9.9", "client header");
+            Check(r.Headers.GetValues("X-Rawnaq-Client").First() == "windows/9.9.9", "client header");
             lock (Seen) Seen.Add($"{r.Method.Method} {path}");
             return respond(r, body);
         }
@@ -3839,7 +3839,7 @@ static class Tests
             Equal(stem + " 2.md", Path.GetFileName(ex.FileFor(s.Id)), "the taken name gets 2");
             Equal("mine", File.ReadAllText(Path.Combine(folder, stem + ".md")), "the user's file stays");
             var text = File.ReadAllText(ex.FileFor(s.Id)!);
-            Check(text.StartsWith("---\ncicada: 1\n") && text.Contains("title: \"周会\""), "frontmatter, then the body");
+            Check(text.StartsWith("---\nrawnaq: 1\n") && text.Contains("title: \"周会\""), "frontmatter, then the body");
             Check(!Directory.GetFiles(folder, ".cicada*").Any(), "no temporary or check file left");
             Check(Json.Read<FolderExporter.Index>(File.ReadAllText(index))!.Files.ContainsKey(s.Id), "the index keeps it");
             store.Rename(s.Id, "周会改");

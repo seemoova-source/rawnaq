@@ -101,7 +101,7 @@ sealed partial class SettingsWindow : Window
     static FrameworkElement Credit()
     {
         var stack = new StackPanel { Margin = new Thickness(6, 0, 0, 0) };
-        stack.Children.Add(Ui.Helper("روّنق — إعداد وتطوير حمدي خالد · © 2026 حمدي خالد"));
+        stack.Children.Add(Ui.Helper("تعديل: حمدي خالد · إنشاء: حمدي خالد · © 2026 حمدي خالد"));
         var lic = Ui.Helper(L("التراخيص والإشعارات"));
         lic.Margin = new Thickness(0, 6, 0, 0);
         lic.Cursor = System.Windows.Input.Cursors.Hand;

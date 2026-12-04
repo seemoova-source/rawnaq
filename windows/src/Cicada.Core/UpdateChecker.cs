@@ -16,7 +16,7 @@ public sealed class UpdateChecker
     public static readonly TimeSpan Stale = TimeSpan.FromHours(1);
 
     public string Feed { get; set; } = Environment.GetEnvironmentVariable("CICADA_UPDATE_FEED") is { Length: > 0 } f
-        ? f : "";
+        ? f : "https://api.github.com/repos/seemoova-source/rawnaq/releases?per_page=20";
 
     public string Current { get; set; } = "0";
 

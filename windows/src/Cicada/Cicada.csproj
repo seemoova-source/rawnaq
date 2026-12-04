@@ -18,10 +18,10 @@
     <!-- Self-contained WPF is ~200 MB; compressed ~half. Starts a little slower the first time. -->
     <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
     <Product>روّنق</Product>
-    <Company>Hamdi Khaled</Company>
-    <Authors>Hamdi Khaled</Authors>
+    <Company>تعديل: حمدي خالد</Company>
     <Copyright>© 2026 Hamdi Khaled</Copyright>
     <AssemblyTitle>روّنق</AssemblyTitle>
+    <Description>إنشاء: حمدي خالد</Description>
   </PropertyGroup>
   <ItemGroup>
     <!-- WinForms is only here for the tray icon: keep its names out of the WPF code. -->
