@@ -38,10 +38,10 @@ public sealed record AIProvider(string Id, string Name, string? Base, string? Si
     public static readonly AIProvider Local = new("local", "على هذا الجهاز", LocalEngine.TextBase, null,
         [new(LocalEngine.TextAlias, "محلي")], [new(LocalEngine.TextAlias)], [], []);
 
-    public static readonly AIProvider[] All = [OpenAi, OpenRouter, ZenMux, Custom];
+    public static readonly AIProvider[] All = [Local, OpenAi, OpenRouter, ZenMux, Custom];
 
     // Old settings files may still name Ling; it is resolved so they open, but it is never offered.
-    static readonly AIProvider[] Resolvable = [.. All, Ling, Local];
+    static readonly AIProvider[] Resolvable = [.. All, Ling];
 
     public static AIProvider Named(string? id) => Resolvable.FirstOrDefault(p => p.Id == id) ?? OpenAi;
 
