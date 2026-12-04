@@ -2,7 +2,9 @@ name: android
 
 # The Android app (android/): the engines' unit tests on the JVM, the translation check, then the
 # dev APK as an artifact, and the release build so a tag doesn't find it broken. Run by hand with
-# sign on, it also signs with the release key from the secrets and checks it, uploading nothing.
+# sign on, it signs with the release key from the secrets, checks it, and either deletes it or
+# uploads it to the release tag you name. The release key is stable, so a signed update installs
+# over the previous signed build (the debug dev APK is a different package and does not).
 # Listening itself is tested in the emulator or on a phone.
 on:
   push:
@@ -13,13 +15,19 @@ on:
   workflow_dispatch:
     inputs:
       sign:
-        description: "Also sign with the release key and check it (nothing is uploaded)"
+        description: "Also sign with the release key and check it"
         type: boolean
         default: false
+      release_tag:
+        description: "Release tag to upload the signed APK to (empty: upload nothing)"
+        type: string
+        default: ""
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     defaults:
       run:
         working-directory: android
@@ -56,10 +64,17 @@ jobs:
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           CICADA_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          CICADA_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
         run: |
           [[ -n "$ANDROID_KEYSTORE_BASE64" ]] || { echo "no ANDROID_KEYSTORE_BASE64 secret (android/scripts/keystore.sh --github)"; exit 1; }
           export CICADA_KEYSTORE="$RUNNER_TEMP/release.jks"
           base64 -d <<< "$ANDROID_KEYSTORE_BASE64" > "$CICADA_KEYSTORE"
           gradle --console=plain -q :app:assembleRelease
           scripts/check-release.sh app/build/outputs/apk/release/app-release.apk
+          if [[ -n "$RELEASE_TAG" ]]; then
+            cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/rawnaq-$(cat ../VERSION)-release.apk"
+            gh release upload "$RELEASE_TAG" "$RUNNER_TEMP/rawnaq-$(cat ../VERSION)-release.apk" --clobber
+          fi
           rm -f "$CICADA_KEYSTORE" app/build/outputs/apk/release/app-release.apk
