@@ -9,14 +9,44 @@ Environment.SetEnvironmentVariable("CICADA_HOME", Path.Combine(Path.GetTempPath(
 Strings.Load(Path.Combine(AppContext.BaseDirectory, "Resources"), "zh-Hans");
 if (args.Length > 0 && args[0] == "engine")
 {
-    // StartText + TextReady, the exact code the app runs before its first request.
+    // StartText + TextReady, the exact code the app runs before its first request, then the same
+    // system rule the notes ask for, against several Arabic questions: the answer must come back
+    // in Arabic script, not in the language the model was trained on.
     using var engine = new LocalEngine();
     LocalEngine.Current = engine;
     var started = engine.StartText();
     var ready = false;
     if (started) ready = await engine.TextReady(TimeSpan.FromMinutes(5));
     Console.WriteLine($"started={started} ready={ready}");
-    return ready ? 0 : 1;
+    if (!ready) return 1;
+    var questions = new[]
+    {
+        "اكتب جملة واحدة عن القهوة.",
+        "ما عاصمة مصر؟",
+        "اذكر ثلاث مدن سعودية.",
+        "لخّص فكرة الصبر في سطر واحد.",
+    };
+    using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(5) };
+    var ok = 0;
+    foreach (var question in questions)
+    {
+        var payload = new JsonObject
+        {
+            ["model"] = LocalEngine.TextAlias,
+            ["messages"] = new JsonArray(
+                new JsonObject { ["role"] = "system", ["content"] = Languages.AnswerRule("Arabic") },
+                new JsonObject { ["role"] = "user", ["content"] = question }),
+            ["max_tokens"] = 90,
+        };
+        var body = new StringContent(payload.ToJsonString(), Encoding.UTF8, "application/json");
+        var raw = await http.PostAsync($"http://127.0.0.1:{LocalEngine.TextPort}/v1/chat/completions", body);
+        var text = JsonNode.Parse(await raw.Content.ReadAsStringAsync())?["choices"]?[0]?["message"]?["content"]?.GetValue<string>() ?? "";
+        var good = text.Trim().Length > 0 && Languages.WrittenIn(text, "Arabic");
+        if (good) ok++;
+        Console.WriteLine($"{(good ? "ok  " : "MISS")} {question} -> {text.Replace("\n", " ")}");
+    }
+    Console.WriteLine($"arabic {ok}/{questions.Length}");
+    return ok >= questions.Length - 1 ? 0 : 1;
 }
 
 if (args.Length > 0 && args[0] == "models")

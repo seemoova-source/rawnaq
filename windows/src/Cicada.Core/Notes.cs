@@ -342,7 +342,7 @@ public sealed class NotesEngine
         var task = part is { } pt ? $"that has just ended. It was long, so it is noted in parts: write the notes for part {pt.Index} of {pt.Of} only, from the lines below"
                  : final ? "that has just ended. Rewrite them from the whole transcript" : "that is still going on. Update them with the new lines";
         var p = $"You keep notes for a meeting {task}.\n"
-              + $"Write the notes in {language}. Return JSON only.\n";
+              + $"Write the notes in {language}. {Languages.AnswerRule(language)} Return JSON only.\n";
         if (!final)
         {
             if (frozen > 0)

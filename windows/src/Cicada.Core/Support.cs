@@ -103,17 +103,32 @@ public static class Languages
 
     public static bool WrittenIn(string text, string englishLanguage)
     {
-        int letters = 0, cjk = 0;
+        int letters = 0, cjk = 0, arabic = 0, cyrillic = 0, hebrew = 0;
         foreach (var r in text.EnumerateRunes())
         {
             if (!Rune.IsLetter(r)) continue;
             letters++;
+            var v = r.Value;
             if (IsCjk(r)) cjk++;
+            else if (v is >= 0x0600 and <= 0x06FF or >= 0x0750 and <= 0x077F or >= 0x08A0 and <= 0x08FF
+                     or >= 0xFB50 and <= 0xFDFF or >= 0xFE70 and <= 0xFEFF) arabic++;
+            else if (v is >= 0x0400 and <= 0x04FF) cyrillic++;
+            else if (v is >= 0x0590 and <= 0x05FF) hebrew++;
         }
         if (letters == 0) return true;
-        bool wantsCjk = englishLanguage.Contains("Chinese") || englishLanguage.Contains("Japanese") || englishLanguage.Contains("Korean");
-        return wantsCjk ? cjk * 5 >= letters : cjk * 2 < letters;
+        // A small model drifts into the language of its instructions: ask for the script, not just "not Chinese".
+        if (englishLanguage.Contains("Chinese") || englishLanguage.Contains("Japanese") || englishLanguage.Contains("Korean"))
+            return cjk * 5 >= letters;
+        if (englishLanguage.Contains("Arabic")) return arabic * 5 >= letters;
+        if (englishLanguage.Contains("Russian") || englishLanguage.Contains("Ukrainian") || englishLanguage.Contains("Bulgarian"))
+            return cyrillic * 5 >= letters;
+        if (englishLanguage.Contains("Hebrew")) return hebrew * 5 >= letters;
+        return cjk * 2 < letters && arabic * 2 < letters;
     }
+
+    /// <summary>The line that keeps a small model in the language it was asked for.</summary>
+    public static string AnswerRule(string englishLanguage) =>
+        $"Write every word in {englishLanguage}, in the script {englishLanguage} is written in. Never answer in another language or mix one in.";
 
     public static string Clock(double t)
     {
