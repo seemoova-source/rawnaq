@@ -34,9 +34,12 @@ public sealed record AIProvider(string Id, string Name, string? Base, string? Si
 
     public static readonly AIProvider Custom = new("custom", "其他（兼容 OpenAI）", null, null, [], [], [], []);
 
-    public static readonly AIProvider[] All = [OpenAi, Ling, OpenRouter, ZenMux, Custom];
+    public static readonly AIProvider[] All = [OpenAi, OpenRouter, ZenMux, Custom];
 
-    public static AIProvider Named(string? id) => All.FirstOrDefault(p => p.Id == id) ?? OpenAi;
+    // Old settings files may still name Ling; it is resolved so they open, but it is never offered.
+    static readonly AIProvider[] Resolvable = [.. All, Ling];
+
+    public static AIProvider Named(string? id) => Resolvable.FirstOrDefault(p => p.Id == id) ?? OpenAi;
 
     public static bool IsLocal(string hostOrUrl) => Host(hostOrUrl) is "localhost" or "127.0.0.1" or "::1";
 

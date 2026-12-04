@@ -138,44 +138,14 @@ static class CableInstaller
         return new Border { Background = Palette.WarnBg, CornerRadius = new CornerRadius(10), Padding = new Thickness(12, 8, 8, 8), Child = strip };
     }
 
-    public enum Result { Installed, DownloadFailed, BadPackage, Declined, Failed }
+    public enum Result { Installed, DownloadFailed, BadPackage, Declined, Failed, Unavailable }
 
     public static async Task<Result> Install(Action<string> progress)
     {
-        progress(Strings.L("正在下载…"));
-        byte[] zip;
-        try
-        {
-            using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(3) };
-            zip = await http.GetByteArrayAsync(VirtualCable.PackageUrl);
-        }
-        catch (Exception e) { Log.Debug($"cable: download failed {e.GetType().Name}"); return Result.DownloadFailed; }
-        if (!VirtualCable.Verify(zip)) { Log.Debug("cable: package hash mismatch, not run"); return Result.BadPackage; }
-        var dir = Path.Combine(Path.GetTempPath(), "cicada-vbcable");
-        try
-        {
-            if (Directory.Exists(dir)) Directory.Delete(dir, true);
-            using (var ms = new MemoryStream(zip)) ZipFile.ExtractToDirectory(ms, dir);
-        }
-        catch (Exception e) { Log.Debug($"cable: extract failed {e.GetType().Name}"); return Result.Failed; }
-        progress(Strings.L("正在安装…"));
-        var before = Endpoints.Defaults();
-        var setup = Path.Combine(dir, Environment.Is64BitOperatingSystem ? "VBCABLE_Setup_x64.exe" : "VBCABLE_Setup.exe");
-        try
-        {
-            using var p = Process.Start(new ProcessStartInfo(setup, "-i -h") { UseShellExecute = true, Verb = "runas", WorkingDirectory = dir });
-            if (p is null) return Result.Failed;
-            await p.WaitForExitAsync();
-            Log.Debug($"cable: setup exited {p.ExitCode}");
-        }
-        catch (System.ComponentModel.Win32Exception e) when (e.NativeErrorCode == 1223) { return Result.Declined; }
-        catch (Exception e) { Log.Debug($"cable: setup failed {e.GetType().Name}"); return Result.Failed; }
-        for (int i = 0; i < 40; i++)
-        {
-            if (Endpoints.Cable() is not null) { Log.Debug("cable: endpoint ready"); await GiveBackDefaults(before); return Result.Installed; }
-            await Task.Delay(500);
-        }
-        return Result.Failed;
+        // This build downloads nothing to set the cable up: the driver is not fetched from anyone.
+        await Task.Yield();
+        progress(Strings.L("这个版本不自动下载；请先自己装好虚拟声卡"));
+        return Result.Unavailable;
     }
 
     internal static async Task GiveBackDefaults(Dictionary<string, string> before)

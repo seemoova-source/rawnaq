@@ -421,6 +421,7 @@ sealed partial class SettingsWindow : Window
         if (result != CableInstaller.Result.Installed)
             Dialogs.Tell(this, L("虚拟麦克风没装上"), result switch
             {
+                CableInstaller.Result.Unavailable => L("这个版本不自动下载；请先自己装好虚拟声卡。"),
                 CableInstaller.Result.DownloadFailed => L("下载失败，检查网络后再试。"),
                 CableInstaller.Result.BadPackage => L("下载到的安装包和预期的不一样，为了安全没有安装。"),
                 CableInstaller.Result.Declined => L("需要你在 Windows 的提示里点“是”才能安装。"),
@@ -489,7 +490,7 @@ sealed partial class SettingsWindow : Window
         yield return notesOn && check.IsBusy ? Row(L("实时纪要"), L("很忙"), "warn", L("会自动重试，纪要可能晚一点"))
             : notesOn ? Row(L("实时纪要"), uses, "ok", L("会中每 45 秒更新"))
             : Row(L("实时纪要"), off, "off", reason == AICheck.Reason.NoJSON ? L("这个服务不支持 JSON") : reason == AICheck.Reason.NoModel ? L("换一个模型后可用") : later);
-        yield return textOn ? Row(L("翻译"), uses, "ok", L("整句用它；不行时换 Google")) : Row(L("翻译"), "Google", "off", ling.HasKey ? L("先用 Google 翻译") : L("没有 key 时照常可用"));
+        yield return textOn ? Row(L("翻译"), uses, "ok", L("整句用它；不行就留原文")) : Row(L("翻译"), L("暂不可用"), "off", later);
         var fixOn = textOn && app.Settings.FixMisheard;
         yield return Row(L("改正听错的词"), fixOn ? uses : textOn ? L("已关") : off, fixOn ? "ok" : "off",
             fixOn ? L("每句话说完多发一次文字请求") : textOn ? L("在“词表”里打开") : later);

@@ -223,7 +223,7 @@ sealed class Onboarding : Window
 
     FrameworkElement KeyStep()
     {
-        var open = Ui.Button(L("打开"), () => Process.Start(new ProcessStartInfo("https://chat.ant-ling.com/platform/api") { UseShellExecute = true }), icon: Icons.OpenExternal, height: 36, iconAfter: true);
+        var open = Ui.Button(L("打开"), () => Process.Start(new ProcessStartInfo("https://github.com/seemoova-source/rawnaq") { UseShellExecute = true }), icon: Icons.OpenExternal, height: 36, iconAfter: true);
         open.MinWidth = 0;
         var row = KeyRow("sk-…");
         if (keyBox.Password.Length == 0 && keyStatus.Content is null) ShowCheck();
@@ -580,6 +580,7 @@ sealed class Onboarding : Window
         if (result != CableInstaller.Result.Installed)
             Dialogs.Tell(this, L("虚拟麦克风没装上"), result switch
             {
+                CableInstaller.Result.Unavailable => L("这个版本不自动下载；请先自己装好虚拟声卡。"),
                 CableInstaller.Result.DownloadFailed => L("下载失败，检查网络后再试。"),
                 CableInstaller.Result.BadPackage => L("下载到的安装包和预期的不一样，为了安全没有安装。"),
                 CableInstaller.Result.Declined => L("需要你在 Windows 的提示里点“是”才能安装。"),

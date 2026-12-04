@@ -10,7 +10,7 @@ static class Install
     public static string Folder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "Rawnaq");
     public static string Exe => Path.Combine(Folder, "Rawnaq.exe");
     const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Rawnaq";
-    public const string Mutex = "com.wquguru.cicada";
+    public const string Mutex = "com.seemoova.rawnaq";
 
     public static string? InstalledVersion()
     {
@@ -120,7 +120,7 @@ static class Install
         using var k = Registry.CurrentUser.CreateSubKey(UninstallKey);
         k.SetValue("DisplayName", SetupPlan.DisplayName);
         k.SetValue("DisplayVersion", Controller.Version);
-        k.SetValue("Publisher", "wquguru");
+        k.SetValue("Publisher", "Hamdi Khaled");
         k.SetValue("DisplayIcon", $"{Exe},0");
         k.SetValue("InstallLocation", Folder);
         k.SetValue("UninstallString", $"\"{Exe}\" --uninstall");

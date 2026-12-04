@@ -4,11 +4,8 @@ namespace Cicada;
 
 public sealed record Heard(string Lang, string Original, string? Translation);
 
-public sealed class Translator(LingClient ling, HttpMessageHandler? google = null)
+public sealed class Translator(LingClient ling)
 {
-    static readonly HttpClient Shared = MakeHttp(null);
-    readonly HttpClient Http = google is null ? Shared : MakeHttp(google);
-    DateTime googleBackoffUntil = DateTime.MinValue;
     bool googleOff, sentencesUntranslated;
 
     public bool GoogleOff
@@ -18,7 +15,6 @@ public sealed class Translator(LingClient ling, HttpMessageHandler? google = nul
         {
             if (value == googleOff) return;
             googleOff = value;
-            googleBackoffUntil = DateTime.MinValue;
             sentencesUntranslated = false;
             Changed?.Invoke();
         }
@@ -38,14 +34,6 @@ public sealed class Translator(LingClient ling, HttpMessageHandler? google = nul
     public event Action? Changed;
 
     public Func<IReadOnlyList<string>> Glossary { get; set; } = () => [];
-
-    static HttpClient MakeHttp(HttpMessageHandler? handler)
-    {
-        var h = handler is null ? new HttpClient() : new HttpClient(handler);
-        h.Timeout = TimeSpan.FromSeconds(8);
-        h.DefaultRequestHeaders.UserAgent.ParseAdd("Rawnaq/1.1");
-        return h;
-    }
 
     // MARK: Hearing
 
@@ -251,35 +239,9 @@ public sealed class Translator(LingClient ling, HttpMessageHandler? google = nul
             }
             catch (LingException e) { Log.Debug($"translate ling failed: {e.Message}"); }
         }
-        if (GoogleOff)
-        {
-            if (kind != Kind.Draft) SentencesUntranslated = true;
-            return null;
-        }
-        if (DateTime.UtcNow < googleBackoffUntil) return null;
-        try { return await Google(text, source, target); }
-        catch (GoogleException e)
-        {
-            if (e.Status == 429) googleBackoffUntil = DateTime.UtcNow.AddSeconds(10);
-            Log.Debug($"translate google failed: {e.Message}");
-        }
-        catch (Exception e) { Log.Debug($"translate google failed: {e.GetType().Name}"); }
+        // No outside translation service: the only translator is the one the user configured.
+        if (kind != Kind.Draft) SentencesUntranslated = true;
         return null;
-    }
-
-    sealed class GoogleException(int status) : Exception($"http{status}") { public int Status { get; } = status; }
-
-    async Task<string?> Google(string text, string source, string target)
-    {
-        var url = "https://translate.googleapis.com/translate_a/single?client=gtx"
-                + $"&sl={Uri.EscapeDataString(source)}&tl={Uri.EscapeDataString(target)}&dt=t&q={Uri.EscapeDataString(text)}";
-        using var res = await Http.GetAsync(url);
-        if (!res.IsSuccessStatusCode) throw new GoogleException((int)res.StatusCode);
-        using var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync());
-        var parts = doc.RootElement[0].EnumerateArray()
-            .Select(seg => seg.ValueKind == JsonValueKind.Array && seg[0].ValueKind == JsonValueKind.String ? seg[0].GetString() : null);
-        var result = string.Concat(parts.Where(p => p is not null));
-        return result.Length == 0 ? null : result;
     }
 
     static readonly HashSet<string> InstructionEchoes = [

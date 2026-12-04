@@ -253,7 +253,6 @@ public sealed class SpeakEngine
 
 public static class VirtualCable
 {
-    public const string PackageUrl = "https://download.vb-audio.com/Download_CABLE/VBCABLE_Driver_Pack45.zip";
     public const string PackageSha256 = "b950e39f01af1d04ea623c8f6d8eb9b6ea5c477c637295fabf20631c85116bfb";
     public const string InputName = "CABLE Input", OutputName = "CABLE Output";
 

@@ -685,7 +685,7 @@ static class Tests
     {
         var fake = new Fake(_ => Reply("你好"));
         var ling = Client(fake);
-        var translator = new Translator(ling, new Fake(_ => new HttpResponseMessage(HttpStatusCode.ServiceUnavailable)));
+        var translator = new Translator(ling);
         Equal("你好", await translator.Translate("Hello", "en", "zh-CN", Translator.Kind.Sentence), "a healthy service translates");
         ling.SimulateCheck = AICheck.Reason.Unreachable;
         await ling.Check();
@@ -1547,7 +1547,7 @@ static class Tests
     }
 
     static SpeakEngine Speaker(LingClient ling, NoVoice voice, AppSettings? settings = null) =>
-        new(ling, new Translator(ling, new Fake(_ => new HttpResponseMessage(HttpStatusCode.ServiceUnavailable))), new SessionStore(), settings ?? new AppSettings { AiProvider = "ling" }, () => "en", () => null, voice);
+        new(ling, new Translator(ling), new SessionStore(), settings ?? new AppSettings { AiProvider = "ling" }, () => "en", () => null, voice);
 
     public static async Task SpeaksTheTranslationNeverTheOriginal()
     {
@@ -1748,8 +1748,8 @@ static class Tests
         Check(UpdateChecker.ShouldNotify("1.2.0", "1.1.0", false), "a newer version");
         Check(!UpdateChecker.ShouldNotify("1.1.0", "1.1.0", false), "already told");
         Check(!UpdateChecker.ShouldNotify("1.1.0", null, true), "held while listening");
-        Equal("ab12", UpdateChecker.ChecksumFor("ff00  Cicada-1.1.0-Windows-ARM64.exe\nAB12 *Rawnaq-1.1.0-Windows-x64.exe\n", "Rawnaq-1.1.0-Windows-x64.exe"), "sha256sum line");
-        Equal(null, UpdateChecker.ChecksumFor("ff00  Cicada-1.1.0-Windows-ARM64.exe", "Rawnaq-1.1.0-Windows-x64.exe"), "other file");
+        Equal("ab12", UpdateChecker.ChecksumFor("ff00  Rawnaq-1.1.0-Windows-ARM64.exe\nAB12 *Rawnaq-1.1.0-Windows-x64.exe\n", "Rawnaq-1.1.0-Windows-x64.exe"), "sha256sum line");
+        Equal(null, UpdateChecker.ChecksumFor("ff00  Rawnaq-1.1.0-Windows-ARM64.exe", "Rawnaq-1.1.0-Windows-x64.exe"), "other file");
     }
 
     public static async Task UpdateDownloadChecksTheInstaller()
@@ -1779,7 +1779,7 @@ static class Tests
         {
             var name = Path.GetFileName(request.RequestUri!.LocalPath);
             HttpContent content = name == "checksums.txt"
-                ? new StringContent($"{Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(installer))}  Cicada-1.3.0-Windows-x64.exe\n")
+                ? new StringContent($"{Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(installer))}  Rawnaq-1.3.0-Windows-x64.exe\n")
                 : new StreamContent(body(installer));
             if (name != "checksums.txt") content.Headers.ContentLength = installer.Length;
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = content });
@@ -1812,7 +1812,7 @@ static class Tests
         var installer = new byte[300_000];
         Random.Shared.NextBytes(installer);
         var u = new UpdateChecker.Update("1.3.0", "https://example.com", null, installer.Length,
-            "https://example.com/Cicada-1.3.0-Windows-x64.exe", "https://example.com/checksums.txt");
+            "https://example.com/Rawnaq-1.3.0-Windows-x64.exe", "https://example.com/checksums.txt");
         var progress = new List<double>();
         var slow = new UpdateChecker(null, _ => { }, new Release(installer, d => new Trickle(d, 1000))) { Stall = TimeSpan.FromMilliseconds(500) };
         var got = await slow.Download(u, progress.Add);
@@ -1851,9 +1851,9 @@ static class Tests
         var list = UpdateChecker.Decode($"[{Rel("v1.6.0", "Rawnaq-1.6.0-macOS-AppleSilicon.zip")},{Rel("v1.5.0", "Rawnaq-1.5.0-Windows-x64.zip", "Rawnaq-1.5.0-Windows-ARM64.zip")}]")!;
         var u = UpdateChecker.NewestWindows(list, "x64")!;
         Equal("1.5.0", u.Version, "newest with a Windows zip");
-        Equal("https://example.com/Cicada-1.5.0-Windows-x64.zip", u.Zip, "this PC's zip");
+        Equal("https://example.com/Rawnaq-1.5.0-Windows-x64.zip", u.Zip, "this PC's zip");
         Equal(1048576L, u.Size, "size");
-        Equal("https://example.com/Cicada-1.5.0-Windows-ARM64.zip", UpdateChecker.NewestWindows(list, "ARM64")!.Zip, "ARM zip");
+        Equal("https://example.com/Rawnaq-1.5.0-Windows-ARM64.zip", UpdateChecker.NewestWindows(list, "ARM64")!.Zip, "ARM zip");
     }
 
     public static void UpdateOnArmFallsBackToX64AndSkipsDrafts()
@@ -1862,7 +1862,7 @@ static class Tests
         var list = UpdateChecker.Decode($"[{draft},{Rel("v1.5.0", "Rawnaq-1.5.0-Windows-x64.zip")}]")!;
         var u = UpdateChecker.NewestWindows(list, "ARM64")!;
         Equal("1.5.0", u.Version, "draft skipped");
-        Equal("https://example.com/Cicada-1.5.0-Windows-x64.zip", u.Zip, "x64 on ARM");
+        Equal("https://example.com/Rawnaq-1.5.0-Windows-x64.zip", u.Zip, "x64 on ARM");
         Equal(1, UpdateChecker.Decode(Rel("v1.5.0"))!.Count, "a single release");
         Equal(null, UpdateChecker.Decode("{\"message\":\"Not Found\"}"), "GitHub's 404");
         Equal(null, UpdateChecker.Decode("<html>"), "not JSON");
@@ -2163,56 +2163,29 @@ static class Tests
 
     public static async Task WithGoogleOffPartialTextGoesNowhere()
     {
-        var google = new Service((_, _) => Status(200, "[[[\"周五\",\"Friday\"]]]"));
         var service = new Service((_, _) => Reply("我们周五发布。"));
         var (ling, _) = Using(service);
-        var t = new Translator(ling, google) { GoogleOff = true };
+        var t = new Translator(ling) { GoogleOff = true };
         for (var i = 0; i < 3; i++) Equal(null, await t.Translate("We ship on Friday", "en", "zh-CN", Translator.Kind.Draft), "the original shows");
-        Check(google.Sent.Count == 0 && service.Sent.Count == 0, "neither Google nor the service sees a draft");
+        Check(service.Sent.Count == 0, "the service sees no draft");
         Check(!t.SentencesUntranslated, "a draft says nothing about sentences");
     }
 
-    public static async Task WithGoogleOffSentencesGoToTheServiceOnly()
+    public static async Task NothingIsTranslatedByAnOutsideService()
     {
         var old = LingClient.Spacing; LingClient.Spacing = 0;
         try
         {
-            var google = new Service((_, _) => Status(200, "[[[\"谷歌的译文\",\"x\"]]]"));
-            var up = false;
-            var service = new Service((_, _) => up ? Reply("我们周五发布。") : Status(400, "{\"error\":{\"message\":\"bad\"}}"));
-            var (ling, _) = Using(service);
-            var t = new Translator(ling, google) { GoogleOff = true };
+            var service = new Service((_, _) => Status(400, "{\"error\":{\"message\":\"bad\"}}"));
+            var (ling, _) = Using(service, key: null);
+            var t = new Translator(ling);
             var changes = 0;
             t.Changed += () => changes++;
-            Equal(null, await t.Translate("We ship on Friday.", "en", "zh-CN", Translator.Kind.Sentence), "the service failed: the original only");
-            Check(service.Sent.Count > 0, "the service was asked");
-            Equal(0, google.Sent.Count, "Google never was");
+            Equal(null, await t.Translate("We ship on Friday.", "en", "zh-CN", Translator.Kind.Sentence), "no service, no translation");
             Check(t.SentencesUntranslated && changes == 1, "the notes window is told");
-            up = true;
-            Equal("我们周五发布。", await t.Translate("We ship on Friday.", "en", "zh-CN", Translator.Kind.Sentence), "the service answers again");
-            Check(!t.SentencesUntranslated && changes == 2, "and the notice goes");
-            Equal(0, google.Sent.Count, "still no Google");
-
-            t.GoogleOff = false;
-            up = false;
-            Equal("谷歌的译文", await t.Translate("We ship on Friday.", "en", "zh-CN", Translator.Kind.Sentence), "Google once more");
-            Equal(1, google.Sent.Count, "one request to Google");
+            Equal(null, await t.Translate("We ship on Friday.", "en", "zh-CN", Translator.Kind.Draft), "and a draft stays in the original");
         }
         finally { LingClient.Spacing = old; }
-    }
-
-    public static async Task FlippingGoogleOffClearsAGoogleBackoff()
-    {
-        var google = new Service((_, _) => Status(429));
-        var (ling, _) = Using(new Service((_, _) => Reply("x")), key: null);
-        var t = new Translator(ling, google);
-        Equal(null, await t.Translate("Hello", "en", "zh-CN", Translator.Kind.Draft), "rate-limited");
-        Equal(null, await t.Translate("Hello", "en", "zh-CN", Translator.Kind.Draft), "backing off");
-        Equal(1, google.Sent.Count, "the second waits out the backoff");
-        t.GoogleOff = true;
-        t.GoogleOff = false;
-        await t.Translate("Hello", "en", "zh-CN", Translator.Kind.Draft);
-        Equal(2, google.Sent.Count, "the backoff went with the flip");
     }
 
     public static async Task AHearServerRefusingKwargsLeavesTheTextServerAlone()
