@@ -375,3 +375,9 @@
 "内容将上传至 github.com/seemoova-source/rawnaq，拿到链接的人都能看。" = "It will be uploaded to github.com/seemoova-source/rawnaq. Anyone with the link can read it.";
 "连不上 github.com/seemoova-source/rawnaq，请检查网络。" = "Can't reach github.com/seemoova-source/rawnaq. Check your connection.";
 "这个版本不自动下载；请先自己装好虚拟声卡" = "This build doesn't download it: install a virtual audio cable yourself first";
+"تجهيز الموديل" = "Preparing the model";
+"تجهيز الموديل على هذا الجهاز" = "Preparing the model on this PC";
+"التطبيق ينزّل ملفات الموديل مرة واحدة، ويتحقق منها، ويجمعها. مش محتاج مفتاح ولا دفع." = "The app downloads the model files once, checks them and joins them. No key and no payment needed.";
+"لاحقاً" = "Later";
+"ما قدرناش نجهّز الموديل" = "The model could not be prepared";
+"التنزيل وقف. اللي وصل محفوظ، وهيكمّل من مكانه لما تفتح التطبيق تاني." = "The download stopped. What arrived is kept, and it carries on from there the next time you open the app.";
