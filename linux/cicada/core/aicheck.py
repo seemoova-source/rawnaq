@@ -325,5 +325,4 @@ def relative(at: float, now: float | None = None) -> str:
 
 
 def help_url(language: str) -> str:
-    prefix = next(("/" + p for p in ("en", "ja", "ko") if (language or "").startswith(p)), "")
-    return "https://cicada.indaloop.app%s/start/#proxy" % prefix
+    return "https://github.com/seemoova-source/rawnaq"

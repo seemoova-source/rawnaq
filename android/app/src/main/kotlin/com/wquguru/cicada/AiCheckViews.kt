@@ -108,7 +108,7 @@ object AiCheckViews {
 
     fun helpUrl(): String {
         val prefix = when (Strings.language) { "en" -> "/en"; "ja" -> "/ja"; "ko" -> "/ko"; else -> "" }
-        return "https://cicada.indaloop.app$prefix/start/#proxy"
+        return "https://github.com/seemoova-source/rawnaq"
     }
 
     fun open(a: Context, url: String) {

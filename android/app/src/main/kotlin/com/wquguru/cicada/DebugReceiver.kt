@@ -212,7 +212,7 @@ class DebugReceiver : BroadcastReceiver() {
                 return mapOf("unsharing" to arg)
             }
             "shareserver" -> {
-                app.share.base = arg.ifEmpty { "https://cicada.indaloop.app" }.trimEnd('/')
+                app.share.base = arg.ifEmpty { "https://github.com/seemoova-source/rawnaq" }.trimEnd('/')
                 app.share.deviceFile = if (arg.isEmpty()) null else File(cicada.Paths.root, "share-device-local.json")
                 return mapOf("shareserver" to app.share.base)
             }

@@ -129,7 +129,7 @@ class ShareSheet(private val activity: Activity, private val ui: Ui, private val
         } else {
             options { go }
         }
-        if (!usePassword) box.addView(ui.text(L("内容将上传至 cicada.indaloop.app，拿到链接的人都能看。"), 13f, Palette.tertiary), ui.lp(top = 10))
+        if (!usePassword) box.addView(ui.text(L("内容将上传至 github.com/seemoova-source/rawnaq，拿到链接的人都能看。"), 13f, Palette.tertiary), ui.lp(top = 10))
         go = ui.button(L("生成并复制"), "primary") { if (!usePassword || password.length >= 6) go() }
         if (usePassword && password.length < 6) { go.alpha = 0.4f; go.isEnabled = false }
         box.addView(buttons(ui.button(L("取消"), "quiet") { dialog.dismiss() }, go), ui.lp(top = 18))
@@ -386,7 +386,7 @@ class ShareSheet(private val activity: Activity, private val ui: Ui, private val
             "update_required" -> L("请先更新知了。")
             "too_large" -> L("这场会议太长，可以只分享纪要。")
             "bad_document" -> L("这场会议没有可分享的内容。")
-            "network" -> L("连不上 cicada.indaloop.app，请检查网络。")
+            "network" -> L("连不上 github.com/seemoova-source/rawnaq，请检查网络。")
             else -> L("服务器出了问题，请稍后再试。")
         }
     }

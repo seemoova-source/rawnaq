@@ -163,7 +163,7 @@ class ShareClient(
     private val platform: String,
     private val version: String,
     private val transport: Transport = UrlTransport,
-    var base: String = "https://cicada.indaloop.app",
+    var base: String = "https://github.com/seemoova-source/rawnaq",
 ) {
     var deviceFile: File? = null
     private val keyFile get() = deviceFile ?: ShareStore.deviceFile
