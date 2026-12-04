@@ -7,6 +7,48 @@ using Cicada;
 
 Environment.SetEnvironmentVariable("CICADA_HOME", Path.Combine(Path.GetTempPath(), "cicada-tests-" + Environment.ProcessId));
 Strings.Load(Path.Combine(AppContext.BaseDirectory, "Resources"), "zh-Hans");
+if (args.Length > 0 && args[0] == "notes")
+{
+    // The whole notes path on the local engine: the real prompt, the real parser, the real language
+    // check, from a short Arabic meeting. This is what a user sees, not a bare chat completion.
+    using var engine = new LocalEngine();
+    LocalEngine.Current = engine;
+    var started = engine.StartText();
+    var ready = false;
+    if (started) ready = await engine.TextReady(TimeSpan.FromMinutes(5));
+    Console.WriteLine($"started={started} ready={ready}");
+    if (!ready) return 1;
+    var lines = new List<TranscriptLine>
+    {
+        new() { Id = "1", T = 0, Speaker = "me", Src = "خلينا نتكلم عن خطة التسويق للشهر الجاي.", SrcLang = "ar" },
+        new() { Id = "2", T = 12, Speaker = "them", Src = "أنا شايف نبدأ بحملة على السوشيال ميديا، ونحدد ميزانية عشرين ألف جنيه.", SrcLang = "ar" },
+        new() { Id = "3", T = 40, Speaker = "me", Src = "طيب مين المسؤول عن التصميم؟", SrcLang = "ar" },
+        new() { Id = "4", T = 55, Speaker = "them", Src = "سارة هتجهز التصميمات قبل يوم 20، وأحمد هيتابع الإعلانات.", SrcLang = "ar" },
+    };
+    var prompt = Notes.Prompt(new MeetingNotes(), lines, 0, "Arabic", final: true);
+    using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(10) };
+    var payload = new JsonObject
+    {
+        ["model"] = LocalEngine.TextAlias,
+        ["messages"] = new JsonArray(
+            new JsonObject { ["role"] = "system", ["content"] = prompt },
+            new JsonObject { ["role"] = "user", ["content"] = "Update the notes. Write them in Arabic." }),
+        ["max_tokens"] = 1500,
+        ["response_format"] = new JsonObject { ["type"] = "json_object" },
+    };
+    var body = new StringContent(payload.ToJsonString(), Encoding.UTF8, "application/json");
+    var raw = await http.PostAsync($"http://127.0.0.1:{LocalEngine.TextPort}/v1/chat/completions", body);
+    var text = JsonNode.Parse(await raw.Content.ReadAsStringAsync())?["choices"]?[0]?["message"]?["content"]?.GetValue<string>() ?? "";
+    Console.WriteLine("raw: " + text.Replace("\n", " "));
+    var parsed = Notes.Parse(text, lines.Select(l => l.T).ToList(), 0);
+    if (parsed is null) { Console.WriteLine("notes: the reply did not parse"); return 1; }
+    Console.WriteLine($"title={parsed.Title} topics={parsed.Topics.Count} todos={parsed.Todos.Count}");
+    Console.WriteLine("summary: " + parsed.Summary);
+    var arabic = Notes.Written(parsed, "Arabic");
+    Console.WriteLine($"arabic={arabic}");
+    return arabic && parsed.Topics.Count > 0 ? 0 : 1;
+}
+
 if (args.Length > 0 && args[0] == "engine")
 {
     // StartText + TextReady, the exact code the app runs before its first request, then the same

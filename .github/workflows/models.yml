@@ -24,6 +24,10 @@ jobs:
         env:
           RAWNQ_HOME: D:\rawnaq-models-test
         run: windows\build\tests\Cicada.Tests.exe engine
+      - name: Notes from a short Arabic meeting
+        env:
+          RAWNQ_HOME: D:\rawnaq-models-test
+        run: windows\build\tests\Cicada.Tests.exe notes
       - name: Start both engines and ask them something
         env:
           RAWNQ_HOME: D:\rawnaq-models-test
