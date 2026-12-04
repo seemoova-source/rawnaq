@@ -46,4 +46,5 @@ jobs:
           cd windows/build
           7z a -tzip ../../rawnaq-1.0.0-windows-x64-v5.zip Rawnaq-win-x64 >/dev/null
           cd ../..
-          gh release create v1.0.0-dev5 rawnaq-1.0.0-windows-x64-v5.zip --title "rawnaq v5 (no credit)" --notes "No-credit build: free OpenRouter models; never shows a setup checklist, even on an existing profile." --target "$GITHUB_SHA"
+          gh release view v1.0.0-dev5 >/dev/null 2>&1 || gh release create v1.0.0-dev5 --title "rawnaq v5" --notes "No credit, no setup checklist, renamed to روّنق." --target "$GITHUB_SHA"
+          gh release upload v1.0.0-dev5 rawnaq-1.0.0-windows-x64-v5.zip --clobber
